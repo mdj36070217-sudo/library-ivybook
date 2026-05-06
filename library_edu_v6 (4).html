@@ -1,0 +1,1418 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>담쟁이글숲 사대부중 도서관</title>
+<style>
+:root{
+  --primary:#1B2B6B;--pdark:#0f1f4e;--plight:#eef2ff;
+  --accent:#e8832a;--accent2:#2a9d8f;--accent3:#1A7F74;
+  --bg:#f4f7fb;--card:#fff;--border:#cdd8ee;
+  --muted:#6B7280;--text:#1d2d44;--sw:232px;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Malgun Gothic','맑은 고딕',sans-serif;background:var(--bg);color:var(--text);display:flex;min-height:100vh;font-size:14px;}
+
+/* ── Topbar ── */
+#topbar{position:fixed;top:0;left:0;right:0;height:48px;background:var(--pdark);display:flex;align-items:center;padding:0 16px;gap:14px;z-index:200;}
+#hbtn{background:none;border:none;cursor:pointer;display:flex;flex-direction:column;gap:4px;padding:4px;}
+#hbtn span{display:block;width:20px;height:2px;background:#fff;border-radius:2px;}
+#topbar .brand{color:#fff;font-weight:800;font-size:1rem;letter-spacing:-.01em;}
+#topbar .brand em{color:var(--accent);font-style:normal;}
+#opac-btn{margin-left:auto;background:var(--accent);color:#5a0f08;border:none;border-radius:6px;padding:5px 12px;font-size:.75rem;font-weight:700;cursor:pointer;font-family:inherit;text-decoration:none;display:inline-block;}
+#opac-btn:hover{background:#d07020;}
+
+/* ── Sidebar ── */
+#sb{width:var(--sw);background:var(--primary);padding:16px 0 24px;position:fixed;top:48px;left:0;bottom:0;overflow-y:auto;z-index:100;transition:transform .25s;}
+#sb a{display:block;padding:9px 18px;color:rgba(255,255,255,.72);text-decoration:none;font-size:.82rem;transition:all .2s;border-left:3px solid transparent;}
+#sb a:hover,#sb a.on{background:rgba(255,255,255,.1);color:#fff;border-left-color:var(--accent);}
+.nn{display:inline-flex;align-items:center;justify-content:center;width:19px;height:19px;background:rgba(255,255,255,.15);border-radius:3px;font-size:.68rem;margin-right:7px;}
+
+/* ── Main ── */
+#main{margin-left:var(--sw);margin-top:48px;padding:32px 36px 60px;max-width:900px;width:100%;}
+
+/* ── Section ── */
+.sec{margin-bottom:64px;}
+.sh-lbl{font-size:.68rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--accent2);margin-bottom:5px;}
+.sh h2{font-size:1.5rem;font-weight:800;color:var(--primary);margin-bottom:7px;}
+.sh p{font-size:.87rem;color:var(--muted);line-height:1.65;margin-bottom:4px;}
+.dvd{height:2px;background:linear-gradient(90deg,var(--accent) 0%,var(--border) 65%);margin:14px 0 20px;border-radius:2px;}
+
+/* ── Card ── */
+.card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:18px 20px;margin-bottom:13px;}
+.ct{font-size:.88rem;font-weight:700;color:var(--primary);margin-bottom:9px;}
+
+/* ── Boxes ── */
+.ibox{background:#fff8f0;border:1px solid #f0c070;border-radius:8px;padding:12px 16px;font-size:.84rem;line-height:1.7;color:#5a4000;margin-bottom:14px;}
+.ibox.blue{background:#eef2ff;border-color:#a0b4e0;color:#0f1f4e;}
+.ibox.green{background:#edfcf7;border-color:#a0b4e0;color:#0f1f4e;}
+.ibox.red{background:#fff2f2;border-color:#ffaaaa;color:#6b0000;}
+.callout{border-radius:8px;padding:12px 16px;margin:12px 0;font-size:.84rem;line-height:1.7;}
+.callout.warn{background:#fff8e8;border-left:4px solid #f0a000;}
+.callout.tip{background:#edf7f5;border-left:4px solid var(--accent2);}
+.callout.info{background:#eef2ff;border-left:4px solid var(--primary);}
+
+/* ── Citation example ── */
+.cex{background:#eef2ff;border-left:3px solid var(--primary);border-radius:0 6px 6px 0;padding:10px 14px;font-size:.81rem;line-height:2;font-family:'Courier New',monospace;color:#1F1235;margin-top:8px;}
+
+/* ── Tabs ── */
+.tbar{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:16px;}
+.tb{padding:6px 14px;border:2px solid var(--border);border-radius:20px;background:transparent;font-family:inherit;font-size:.8rem;color:var(--muted);cursor:pointer;transition:all .2s;}
+.tb:hover{border-color:var(--primary);color:var(--primary);}
+.tb.active{background:var(--primary);border-color:var(--primary);color:#fff;font-weight:700;}
+.tp{display:none;}.tp.active{display:block;}
+
+/* ── Table ── */
+.tbl{width:100%;border-collapse:collapse;font-size:.84rem;}
+.tbl th{background:var(--primary);color:#fff;padding:8px 12px;text-align:left;font-weight:600;}
+.tbl td{padding:8px 12px;border-bottom:1px solid var(--border);line-height:1.5;}
+.tbl tr:nth-child(even) td{background:#f4f7fb;}
+.kdc-row td:first-child{font-weight:700;color:var(--accent3);font-size:.9rem;}
+
+/* ── Steps ── */
+.steps{display:flex;flex-direction:column;gap:10px;}
+.step{display:flex;gap:12px;align-items:flex-start;padding:11px 14px;background:var(--card);border:1px solid var(--border);border-radius:8px;}
+.sn{min-width:26px;height:26px;background:var(--primary);color:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.72rem;font-weight:800;flex-shrink:0;}
+.sb2{font-size:.84rem;line-height:1.6;flex:1;}
+.sb2 strong{color:var(--primary);}
+
+/* ── Links ── */
+.lcard{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:12px 15px;margin-bottom:9px;text-decoration:none;color:inherit;transition:all .2s;}
+.lcard:hover{border-color:var(--primary);box-shadow:0 2px 8px rgba(109,40,217,.1);}
+.lic{width:36px;height:36px;border-radius:7px;background:var(--primary);display:flex;align-items:center;justify-content:center;font-size:1rem;flex-shrink:0;}
+.lcard .ln{font-size:.87rem;font-weight:700;color:var(--primary);margin-bottom:2px;}
+.lcard .ld{font-size:.76rem;color:var(--muted);}
+
+/* ── Call number visual ── */
+.cnv{display:flex;border-radius:10px;overflow:hidden;margin:16px 0;}
+.cnb{flex:1;padding:13px 8px;text-align:center;}
+.cnv2{font-size:1.1rem;font-weight:900;margin-bottom:3px;}
+.cnl{font-size:.68rem;font-weight:700;letter-spacing:.04em;margin-bottom:2px;}
+.cnd{font-size:.7rem;opacity:.88;}
+
+/* ── Book cards ── */
+.bcard{display:flex;gap:12px;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:14px;margin-bottom:10px;}
+.bspine{width:40px;min-height:56px;border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:.6rem;color:#fff;font-weight:700;text-align:center;line-height:1.3;padding:4px;flex-shrink:0;}
+.btitle{font-size:.88rem;font-weight:700;color:var(--primary);margin-bottom:2px;}
+.bauth{font-size:.75rem;color:var(--muted);margin-bottom:4px;}
+.bdesc{font-size:.78rem;line-height:1.5;color:#444;}
+
+/* ── Integrity values ── */
+.val-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:11px;margin-bottom:16px;}
+.val-card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:13px;text-align:center;}
+.val-icon{font-size:1.5rem;margin-bottom:4px;}
+.val-ko{font-size:.87rem;font-weight:700;color:var(--primary);margin-bottom:2px;}
+.val-en{font-size:.7rem;color:var(--muted);}
+
+/* ── CRAAP ── */
+.craap-grid{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-top:13px;}
+.craap-card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:13px 14px;}
+.cl{font-size:1.8rem;font-weight:900;line-height:1;margin-bottom:2px;}
+.ctit{font-size:.85rem;font-weight:700;color:var(--primary);margin-bottom:5px;}
+.cqs{font-size:.77rem;line-height:1.85;color:#444;padding-left:14px;}
+
+/* ── SIFT ── */
+.sift-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-top:13px;}
+.sift-card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:12px 9px;text-align:center;}
+.sl{font-size:1.9rem;font-weight:900;line-height:1;margin-bottom:3px;}
+.stit{font-size:.82rem;font-weight:700;color:var(--primary);margin-bottom:4px;}
+.sdesc{font-size:.73rem;line-height:1.6;color:#555;}
+
+/* ── Checklists ── */
+.chk{list-style:none;}
+.chk li{padding:7px 0;border-bottom:1px dashed var(--border);font-size:.84rem;line-height:1.5;display:flex;gap:8px;align-items:flex-start;}
+.chk li:last-child{border-bottom:none;}
+.chk li::before{content:'☐';font-size:.9rem;color:var(--accent2);flex-shrink:0;margin-top:1px;}
+
+/* ── Tags ── */
+.tag{display:inline-block;padding:2px 7px;border-radius:4px;font-size:.7rem;font-weight:700;margin-right:3px;}
+.tag.apa{background:#e8f4fd;color:#1a6fa8;}
+.tag.mla{background:#fdf0e8;color:#a84a1a;}
+
+/* ── Quiz ── */
+.quiz-q{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:16px;margin-bottom:12px;}
+.quiz-q .qtext{font-size:.88rem;font-weight:700;color:var(--primary);margin-bottom:10px;}
+.qopt{display:flex;flex-direction:column;gap:6px;}
+.qopt label{display:flex;align-items:center;gap:8px;font-size:.84rem;cursor:pointer;padding:6px 10px;border-radius:6px;border:1px solid var(--border);transition:all .15s;}
+.qopt label:hover{background:var(--plight);}
+.qopt input[type=radio]{accent-color:var(--primary);}
+.qfb{font-size:.8rem;margin-top:8px;padding:7px 10px;border-radius:6px;display:none;}
+.qfb.ok{background:#edfcf7;color:#0f1f4e;display:block;}
+.qfb.ng{background:#fff2f2;color:#6b0000;display:block;}
+.quiz-score{background:var(--primary);color:#fff;border-radius:10px;padding:18px;text-align:center;margin-top:14px;display:none;}
+
+/* ── Citation tool ── */
+.cite-tool{background:var(--card);border:2px solid var(--primary);border-radius:12px;padding:20px;}
+.cite-tool select,
+.cite-tool input[type=text]{width:100%;border:1px solid var(--border);border-radius:6px;padding:7px 10px;font-size:.84rem;font-family:inherit;color:var(--text);background:var(--bg);margin-bottom:2px;}
+.cite-tool select:focus,.cite-tool input:focus{outline:2px solid var(--primary);border-color:transparent;}
+.cite-field{margin-bottom:10px;}
+.cite-field label{font-size:.78rem;font-weight:700;color:var(--primary);display:block;margin-bottom:4px;}
+.cite-result{background:#eef2ff;border-left:3px solid var(--primary);border-radius:0 6px 6px 0;padding:12px 14px;font-size:.82rem;line-height:1.9;font-family:'Courier New',monospace;color:#1F1235;min-height:40px;margin-top:6px;word-break:break-all;}
+.cite-copy{background:var(--primary);color:#fff;border:none;border-radius:6px;padding:6px 14px;font-size:.78rem;font-weight:700;cursor:pointer;margin-top:6px;font-family:inherit;}
+.cite-copy:hover{background:var(--pdark);}
+.cite-gen{background:var(--accent);color:#5a0f08;border:none;border-radius:8px;padding:10px 22px;font-size:.88rem;font-weight:700;cursor:pointer;font-family:inherit;margin-top:8px;width:100%;}
+.cite-gen:hover{background:#ffe033;}
+.frow{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+
+/* ── 생기부 ── */
+.gbcard{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:14px;margin-bottom:11px;border-left:4px solid var(--primary);}
+.gbcard .gbtit{font-size:.87rem;font-weight:700;color:var(--primary);margin-bottom:6px;}
+.gbcard .gbdesc{font-size:.82rem;line-height:1.7;color:#444;}
+.gbcard .gbex{background:#eef2ff;border-radius:6px;padding:9px 12px;font-size:.79rem;line-height:1.7;color:#0f1f4e;margin-top:8px;font-style:italic;}
+
+/* ── Fake news ── */
+.fncard{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:14px;margin-bottom:10px;display:flex;gap:12px;}
+.fn-num{min-width:27px;height:27px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:.77rem;color:#fff;flex-shrink:0;}
+.fn-q{font-size:.86rem;font-weight:700;color:var(--primary);margin-bottom:3px;}
+.fn-d{font-size:.78rem;line-height:1.6;color:#555;}
+
+/* ── Mobile ── */
+@media(max-width:700px){
+  #sb{transform:translateX(-100%);}
+  #sb.open{transform:translateX(0);}
+  #main{margin-left:0;padding:20px 14px;}
+  .val-grid{grid-template-columns:1fr 1fr;}
+  .craap-grid{grid-template-columns:1fr;}
+  .sift-grid{grid-template-columns:1fr 1fr;}
+  .frow{grid-template-columns:1fr;}
+}
+</style>
+</head>
+<body>
+
+<!-- ── Topbar ── -->
+<div id="topbar">
+  <button id="hbtn" onclick="toggleSB()" title="메뉴">
+    <span></span><span></span><span></span>
+  </button>
+  <div class="brand">📚 <em>담쟁이글숲</em> 사대부중 도서관</div>
+  <a class="opac-btn" id="opac-btn" href="https://read365.edunet.net/PureScreen/SchoolSearch?schoolName=경북대학교사범대학부설중학교&provCode=D10&neisCode=A000003491" target="_blank">
+    🔎 우리학교 도서 검색
+  </a>
+</div>
+
+<!-- ── Sidebar ── -->
+<nav id="sb">
+  <a href="javascript:void(0)" onclick="goSec('s1')"><span class="nn">1</span>자료 검색</a>
+  <a href="javascript:void(0)" onclick="goSec('s2')"><span class="nn">2</span>청구기호 안내</a>
+  <a href="javascript:void(0)" onclick="goSec('s3')"><span class="nn">3</span>한국십진분류표</a>
+  <a href="javascript:void(0)" onclick="goSec('s11')" style="border-left:3px solid var(--accent);background:rgba(232,131,42,.12);color:rgba(255,255,255,.9);">🧩 청구기호·분류 퀴즈</a>
+  <a href="javascript:void(0)" onclick="goSec('s4')"><span class="nn">4</span>신간도서(1학기)</a>
+  <a href="javascript:void(0)" onclick="goSec('s5')"><span class="nn">5</span>교과군별 인터넷 정보원</a>
+  <a href="javascript:void(0)" onclick="goSec('s6')"><span class="nn">6</span>교과군별 추천도서</a>
+  <a href="javascript:void(0)" onclick="goSec('s7')"><span class="nn">7</span>학문적 진실성</a>
+  <a href="javascript:void(0)" onclick="goSec('s8')"><span class="nn">8</span>출처 표기법</a>
+  <a href="javascript:void(0)" onclick="goSec('s12')" style="border-left:3px solid var(--accent);background:rgba(232,131,42,.12);color:rgba(255,255,255,.9);">🛠 출처 생성 도구</a>
+  <a href="javascript:void(0)" onclick="goSec('s9')"><span class="nn">9</span>정보 평가 방법</a>
+  <a href="javascript:void(0)" onclick="goSec('s10')"><span class="nn">10</span>도서관 행사 및 독서 기록</a>
+  <a href="javascript:void(0)" onclick="goSec('s13')" style="border-left:3px solid var(--accent);background:rgba(232,131,42,.12);color:rgba(255,255,255,.9);">📋 독서활동상황 기록 요령</a>
+  <div style="margin-top:auto;padding:14px 16px;border-top:1px solid rgba(255,255,255,.15);margin-top:20px;">
+    <div style="font-size:.72rem;color:rgba(255,255,255,.55);margin-bottom:6px;letter-spacing:.04em;">📚 담쟁이글숲 도서관 문의</div>
+    <div style="font-size:.82rem;color:#fff;font-weight:700;margin-bottom:3px;">☎ 053-232-8286</div>
+    <div style="font-size:.74rem;color:rgba(255,255,255,.65);">통화 가능 09:00–16:00</div>
+  </div>
+</nav>
+
+<!-- ── Main ── -->
+<main id="main">
+
+<!-- ══════ 1. 자료 검색 ══════ -->
+<section class="sec" id="s1">
+  <div class="sh">
+    <div class="sh-lbl">Library Catalog — read365.edunet.net</div>
+    <h2>자료 검색</h2>
+    <p>독서로는 전국 학교·공공 도서관 자료를 통합 검색할 수 있는 서비스로, 한국교육학술정보원(KERIS)이 운영합니다.</p>
+  </div>
+  <div class="dvd"></div>
+
+  <div style="text-align:center;margin-bottom:22px;">
+    <a href="https://read365.edunet.net/" target="_blank"
+       style="display:inline-block;background:var(--primary);color:#fff;text-decoration:none;padding:13px 32px;border-radius:8px;font-weight:700;font-size:.95rem;letter-spacing:.03em;">
+      🔍 독서로 바로가기 →
+    </a>
+    <div style="font-size:.75rem;color:var(--muted);margin-top:7px;">read365.edunet.net</div>
+  </div>
+
+  <div class="card">
+    <div class="ct">📋 이용 순서</div>
+    <div class="steps">
+      <div class="step"><div class="sn">1</div><div class="sb2"><strong>독서로 접속</strong> — read365.edunet.net 또는 위 버튼 클릭</div></div>
+      <div class="step"><div class="sn">2</div><div class="sb2"><strong>우리학교소장자료검색 클릭</strong> — 상단 메뉴 「도서검색」→「우리학교 도서검색」 선택. 전국 통합검색이 기본이므로 <strong>반드시 이 단계를 먼저</strong> 해야 우리 학교 소장 자료만 확인 가능</div></div>
+      <div class="step"><div class="sn">3</div><div class="sb2"><strong>검색어 입력</strong> — 제목·저자·주제어 중 하나로 검색</div></div>
+      <div class="step"><div class="sn">4</div><div class="sb2"><strong>소장·대출 여부 확인</strong> — 검색 결과에서 대출 가능 여부 확인</div></div>
+      <div class="step"><div class="sn">5</div><div class="sb2"><strong>청구기호 메모</strong> — 분류번호+저자기호를 메모하고 서가에서 직접 찾기</div></div>
+      <div class="step"><div class="sn">6</div><div class="sb2"><strong>찾기 어려우면</strong> — 사서 선생님이나 도서부에 도움 요청</div></div>
+      <div class="step"><div class="sn">7</div><div class="sb2"><strong>대출·예약</strong> — 대출대에서 대출 / 대출 중인 책은 독서로에서 예약</div></div>
+    </div>
+    <div class="callout warn" style="margin-top:12px;">⚠️ 독서로는 <strong>전국 도서관 통합 검색</strong>이 기본입니다. 「우리학교 도서검색」을 먼저 선택하지 않으면 전국 자료가 모두 검색되어 우리 학교 소장 여부를 바로 알기 어렵습니다.</div>
+    <div class="callout info" style="margin-top:8px;">📌 독서로 가입 및 이용 문의는 <strong>도서관</strong>으로 오세요.</div>
+  </div>
+
+  <div class="card">
+    <div class="ct">💡 검색 팁</div>
+    <table class="tbl">
+      <tr><th>검색 유형</th><th>방법</th><th>예시</th></tr>
+      <tr><td>제목 검색</td><td>제목 일부만 입력해도 됨</td><td>아몬드, 소년이온다</td></tr>
+      <tr><td>저자 검색</td><td>성+이름 또는 성만 입력</td><td>손원평, 김초엽</td></tr>
+      <tr><td>주제 검색</td><td>KDC 주류 또는 키워드</td><td>기후변화, 인공지능</td></tr>
+      <tr><td>ISBN 검색</td><td>책 뒷면 13자리 숫자</td><td>9788954651585</td></tr>
+    </table>
+    <div class="callout warn" style="margin-top:10px;">⚠️ 검색 결과가 없으면 검색어를 더 짧게 줄여보세요. 「소년이 온다」→「소년」으로 검색.</div>
+  </div>
+
+  <div class="card">
+    <div class="ct">📅 도서 대출 규정 (2026년 기준)</div>
+    <table class="tbl">
+      <tr><th>항목</th><th>일반 회원</th><th>우수 회원</th></tr>
+      <tr><td><strong>대출 권수</strong></td><td>최대 3권</td><td>최대 5권</td></tr>
+      <tr><td><strong>대출 기간</strong></td><td colspan="2">2주 (14일)</td></tr>
+      <tr><td><strong>연장</strong></td><td colspan="2">1회 가능 — 반납일 전날까지 신청</td></tr>
+      <tr><td><strong>예약</strong></td><td colspan="2">독서로(read365.edunet.net)에서 온라인 예약</td></tr>
+      <tr><td><strong>연체 시</strong></td><td colspan="2">연체일수만큼 대출 정지<br><span style="font-size:.78rem;color:#888;">예: 3일 연체 → 3일간 대출 불가</span></td></tr>
+    </table>
+    <div class="callout warn" style="margin-top:10px;">⚠️ 연체 중에는 대출이 정지됩니다. 반납 후 연체일수가 지나야 대출이 재개됩니다.</div>
+    <div class="callout info" style="margin-top:8px;">📌 우수 회원 기준은 사서 선생님께 확인하세요.</div>
+  </div>
+
+
+</section>
+
+<!-- ══════ 2. 청구기호 안내 ══════ -->
+<section class="sec" id="s2">
+  <div class="sh">
+    <div class="sh-lbl">Call Number Guide</div>
+    <h2>청구기호 안내</h2>
+    <p>청구기호(請求記號)는 책의 주소입니다. 이 번호만 알면 서가 어디서든 책을 찾을 수 있어요.</p>
+  </div>
+  <div class="dvd"></div>
+
+  <div class="card">
+    <div class="ct">📖 예시 — 『아몬드』(손원평 지음)</div>
+    <svg viewBox="0 0 420 400" width="100%" xmlns="http://www.w3.org/2000/svg" style="display:block;max-width:520px;">
+      <!-- 책 그림자 -->
+      <rect x="28" y="18" width="168" height="242" rx="4" fill="#00000018"/>
+      <!-- 책 표지 -->
+      <rect x="22" y="12" width="168" height="242" rx="6" fill="#e8532a"/>
+      <!-- 책 등 -->
+      <rect x="22" y="12" width="22" height="242" rx="4" fill="#c03010"/>
+      <!-- 장식선 -->
+      <rect x="40" y="28" width="134" height="2" rx="1" fill="#ffffff40"/>
+      <rect x="40" y="220" width="134" height="2" rx="1" fill="#ffffff40"/>
+      <!-- 제목 -->
+      <text x="109" y="105" font-family="'Malgun Gothic',sans-serif" font-size="28" font-weight="900" fill="#fff" text-anchor="middle">아몬드</text>
+      <text x="109" y="135" font-family="'Malgun Gothic',sans-serif" font-size="13" fill="#ffffff99" text-anchor="middle">손원평 지음</text>
+      <text x="109" y="155" font-family="'Malgun Gothic',sans-serif" font-size="11" fill="#ffffff66" text-anchor="middle">창비</text>
+      <!-- 라벨 스티커 -->
+      <rect x="28" y="200" width="58" height="50" rx="3" fill="#fff" stroke="#ddd" stroke-width="1.5"/>
+      <text x="57" y="220" font-family="'Courier New',monospace" font-size="13" font-weight="700" fill="#1B2B6B" text-anchor="middle">813.6</text>
+      <line x1="28" y1="226" x2="86" y2="226" stroke="#ddd" stroke-width="1"/>
+      <text x="57" y="244" font-family="'Courier New',monospace" font-size="13" font-weight="700" fill="#1B2B6B" text-anchor="middle">손62ㅇ</text>
+      <text x="57" y="264" font-family="'Malgun Gothic',sans-serif" font-size="11" fill="#aaa" text-anchor="middle">↑ 서가 라벨</text>
+      <!-- 세로 라인 1: 분류번호 -->
+      <line x1="40" y1="255" x2="40" y2="285" stroke="#1B2B6B" stroke-width="2" stroke-dasharray="5,3"/>
+      <circle cx="40" cy="285" r="5" fill="#1B2B6B"/>
+      <!-- 세로 라인 2: 저자기호 -->
+      <line x1="74" y1="255" x2="74" y2="345" stroke="#0f1f4e" stroke-width="2" stroke-dasharray="5,3"/>
+      <circle cx="74" cy="345" r="5" fill="#0f1f4e"/>
+      <!-- 분류번호 박스 -->
+      <rect x="10" y="285" width="400" height="52" rx="9" fill="#1B2B6B"/>
+      <text x="210" y="308" font-family="'Malgun Gothic',sans-serif" font-size="16" font-weight="800" fill="#fff" text-anchor="middle">분류번호</text>
+      <text x="210" y="328" font-family="'Malgun Gothic',sans-serif" font-size="13" fill="#b8caff" text-anchor="middle">주제 분류 (KDC) — 813.6 = 한국 현대소설</text>
+      <!-- 저자기호 박스 -->
+      <rect x="10" y="347" width="400" height="52" rx="9" fill="#0f1f4e"/>
+      <text x="210" y="370" font-family="'Malgun Gothic',sans-serif" font-size="16" font-weight="800" fill="#fff" text-anchor="middle">저자기호 + 서명기호</text>
+      <text x="210" y="390" font-family="'Malgun Gothic',sans-serif" font-size="13" fill="#9aadd4" text-anchor="middle">손(성) + 62(기호표 숫자) + ㅇ(제목 첫 자음)</text>
+    </svg>
+  </div>
+
+  <div class="card">
+    <table class="tbl" style="margin-bottom:12px;">
+      <tr><th>구성</th><th>예시</th><th>의미</th></tr>
+      <tr><td><span style="background:#1B2B6B;color:#fff;padding:2px 8px;border-radius:4px;font-size:.8rem;font-weight:700;">분류번호</span></td><td><code>813.6</code></td><td>한국 현대소설 (KDC)</td></tr>
+      <tr><td><span style="background:#0f1f4e;color:#fff;padding:2px 8px;border-radius:4px;font-size:.8rem;font-weight:700;">저자기호</span></td><td><code>손62</code></td><td>성(손) + 기호표 숫자(62)</td></tr>
+      <tr><td><span style="background:#2a9d8f;color:#fff;padding:2px 8px;border-radius:4px;font-size:.8rem;font-weight:700;">서명기호</span></td><td><code>ㅇ</code></td><td>제목 첫 자음 (아몬드→ㅇ)</td></tr>
+      <tr><td><span style="background:#e8832a;color:#fff;padding:2px 8px;border-radius:4px;font-size:.8rem;font-weight:700;">복본기호</span></td><td><code>c.2</code></td><td>2권 이상일 때만 표기</td></tr>
+    </table>
+    <div class="callout info" style="font-size:.84rem;">
+      📌 서가 배열: 분류번호 순 → <strong>한글 가나다 순</strong> (나10 → 손62 → 이17)<br>
+      ⚠️ 저자기호 숫자는 도서관 시스템마다 다릅니다.
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="ct">📍 서가에서 책 찾는 순서 (개가제)</div>
+    <div class="steps">
+      <div class="step"><div class="sn">1</div><div class="sb2"><strong>독서로에서 청구기호 메모</strong> — 예) 813.6 손62</div></div>
+      <div class="step"><div class="sn">2</div><div class="sb2"><strong>분류번호 앞 세 자리로 서가 구역 찾기</strong> — 813 → 800번대 서가</div></div>
+      <div class="step"><div class="sn">3</div><div class="sb2"><strong>소수점 이하로 더 좁혀가기</strong> — 813.6 = 한국 현대소설 구역</div></div>
+      <div class="step"><div class="sn">4</div><div class="sb2"><strong>저자기호 한글 가나다 순으로 찾기</strong> — '손'이면 '나', '다'... 뒤에, '이' 앞에</div></div>
+      <div class="step"><div class="sn">5</div><div class="sb2"><strong>청구기호 라벨 확인</strong> — 책 등에 붙은 라벨과 메모가 일치하면 정답</div></div>
+      <div class="step"><div class="sn">6</div><div class="sb2"><strong>못 찾겠으면</strong> — 사서 선생님 또는 도서부에 도움 요청</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════ 3. 한국십진분류표 + 퀴즈 ══════ -->
+<section class="sec" id="s3">
+  <div class="sh">
+    <div class="sh-lbl">Korean Decimal Classification — 6th Edition</div>
+    <h2>한국십진분류표</h2>
+    <p>KDC(Korean Decimal Classification) 제6판 — 도서관 모든 책의 분류 기준입니다.</p>
+  </div>
+  <div class="dvd"></div>
+
+  <div class="tbar">
+    <button class="tb active" onclick="st('kd','main',this)">10개 주류</button>
+    <button class="tb" onclick="st('kd','lit',this)">800 문학 세부</button>
+  </div>
+
+  <div class="tp active" id="kd-main">
+    <table class="tbl">
+      <tr><th>분류번호</th><th>주류</th><th>포함 주제 예시</th></tr>
+      <tr class="kdc-row"><td>000</td><td>총류</td><td>도서관학, 백과사전, 언론·출판, 컴퓨터과학</td></tr>
+      <tr class="kdc-row"><td>100</td><td>철학</td><td>형이상학, 인식론, 윤리학, 논리학, 심리학</td></tr>
+      <tr class="kdc-row"><td>200</td><td>종교</td><td>불교, 기독교, 이슬람교, 힌두교, 유교</td></tr>
+      <tr class="kdc-row"><td>300</td><td>사회과학</td><td>정치, 경제, 법학, 교육, 사회학, 행정</td></tr>
+      <tr class="kdc-row"><td>400</td><td>자연과학</td><td>수학, 물리, 화학, 생물, 지구과학, 천문학</td></tr>
+      <tr class="kdc-row"><td>500</td><td>기술과학</td><td>의학, 공학, 건축, 농학, 화학공학, 정보기술</td></tr>
+      <tr class="kdc-row"><td>600</td><td>예술</td><td>건축예술, 조각, 회화, 사진, 음악, 연극, 스포츠</td></tr>
+      <tr class="kdc-row"><td>700</td><td>언어</td><td>한국어, 중국어, 영어, 일본어, 언어학</td></tr>
+      <tr class="kdc-row"><td>800</td><td>문학</td><td>한국문학, 영미문학, 일본문학, 중국문학</td></tr>
+      <tr class="kdc-row"><td>900</td><td>역사</td><td>한국사, 동양사, 서양사, 지리, 전기</td></tr>
+    </table>
+  </div>
+
+  <div class="tp" id="kd-lit">
+    <div class="ibox blue">📌 도서관 책의 상당수가 800번대(문학)에 있습니다. 세부 분류까지 알면 책을 훨씬 빠르게 찾을 수 있어요.</div>
+    <table class="tbl">
+      <tr><th>분류번호</th><th>문학 세부 분류</th><th>예시 도서</th></tr>
+      <tr class="kdc-row"><td>810</td><td>한국문학</td><td>아몬드(813.6), 구운몽(813.2), 청구영언(811.2)</td></tr>
+      <tr class="kdc-row"><td>820</td><td>중국문학</td><td>홍루몽(823), 삼국지(823)</td></tr>
+      <tr class="kdc-row"><td>830</td><td>일본문학</td><td>설국(833), 노르웨이의 숲(833.6)</td></tr>
+      <tr class="kdc-row"><td>840</td><td>영미문학</td><td>위대한 개츠비(843), 오만과 편견(843)</td></tr>
+      <tr class="kdc-row"><td>850</td><td>독일문학</td><td>파우스트(852), 젊은 베르테르의 슬픔(853)</td></tr>
+      <tr class="kdc-row"><td>860</td><td>프랑스문학</td><td>레미제라블(863), 어린왕자(863)</td></tr>
+      <tr class="kdc-row"><td>870</td><td>스페인문학</td><td>돈키호테(873)</td></tr>
+      <tr class="kdc-row"><td>880</td><td>이탈리아문학</td><td>신곡(882)</td></tr>
+      <tr class="kdc-row"><td>890</td><td>기타 언어문학</td><td>러시아·북유럽·아시아 각국 문학</td></tr>
+    </table>
+    <div class="callout tip" style="margin-top:12px;">✅ 813.6 = 한국 현대소설 / 813.5 = 한국 근대소설 / 811 = 한국 시</div>
+  </div>
+
+  </div>
+</section>
+
+<!-- ══════ 🧩 청구기호·분류 퀴즈 ══════ -->
+<section class="sec" id="s11">
+  <div class="sh">
+    <div class="sh-lbl">Call Number & KDC Classification Quiz</div>
+    <h2>🧩 청구기호·분류 퀴즈</h2>
+    <p>청구기호와 한국십진분류표(KDC)를 얼마나 이해했는지 확인해보세요! 총 6문제</p>
+  </div>
+  <div class="dvd"></div>
+
+  <div class="ibox blue">✅ 각 문제를 풀고 마지막에 채점하기 버튼을 눌러보세요. 바로 확인됩니다!</div>
+
+  <div class="quiz-q" id="q1">
+    <div class="qtext">Q1. 『아몬드』(손원평)의 청구기호는 813.6입니다. 이 책이 속하는 KDC 주류는?</div>
+    <div class="qopt">
+      <label><input type="radio" name="q1" value="a"> 700 언어</label>
+      <label><input type="radio" name="q1" value="b"> 800 문학</label>
+      <label><input type="radio" name="q1" value="c"> 900 역사</label>
+      <label><input type="radio" name="q1" value="d"> 300 사회과학</label>
+    </div>
+    <div class="qfb" id="fb1"></div>
+  </div>
+
+  <div class="quiz-q" id="q2">
+    <div class="qtext">Q2. 저자기호 '손62'에서 숫자 '62'는 어떻게 정해지나요?</div>
+    <div class="qopt">
+      <label><input type="radio" name="q2" value="a"> 저자의 생년월일에서 추출</label>
+      <label><input type="radio" name="q2" value="b"> 저자기호표(著者記號表)에 따라 부여</label>
+      <label><input type="radio" name="q2" value="c"> 도서관 입고 순서 번호</label>
+      <label><input type="radio" name="q2" value="d"> 책의 ISBN 뒷자리</label>
+    </div>
+    <div class="qfb" id="fb2"></div>
+  </div>
+
+  <div class="quiz-q" id="q3">
+    <div class="qtext">Q3. 분류번호 440은 어떤 분야의 책인가요?</div>
+    <div class="qopt">
+      <label><input type="radio" name="q3" value="a"> 사회과학</label>
+      <label><input type="radio" name="q3" value="b"> 언어학</label>
+      <label><input type="radio" name="q3" value="c"> 천문학 (자연과학)</label>
+      <label><input type="radio" name="q3" value="d"> 역사</label>
+    </div>
+    <div class="qfb" id="fb3"></div>
+  </div>
+
+  <div class="quiz-q" id="q4">
+    <div class="qtext">Q4. 복본기호 'c.3'이 뜻하는 것은?</div>
+    <div class="qopt">
+      <label><input type="radio" name="q4" value="a"> 시리즈 3권</label>
+      <label><input type="radio" name="q4" value="b"> 같은 책의 세 번째 복본</label>
+      <label><input type="radio" name="q4" value="c"> 출판 3판</label>
+      <label><input type="radio" name="q4" value="d"> 3번째 주제 분류</label>
+    </div>
+    <div class="qfb" id="fb4"></div>
+  </div>
+
+  <div class="quiz-q" id="q5">
+    <div class="qtext">Q5. 서가에서 청구기호 순서가 올바른 것은?</div>
+    <div class="qopt">
+      <label><input type="radio" name="q5" value="a"> 813.6 이17 → 813.6 손62 → 813.6 나10</label>
+      <label><input type="radio" name="q5" value="b"> 813.6 나10 → 813.6 손62 → 813.6 이17</label>
+      <label><input type="radio" name="q5" value="c"> 813.6 손62 → 813.6 나10 → 813.6 이17</label>
+      <label><input type="radio" name="q5" value="d"> 813.6 이17 → 813.6 나10 → 813.6 손62</label>
+    </div>
+    <div class="qfb" id="fb5"></div>
+  </div>
+
+  <div class="quiz-q" id="q6">
+    <div class="qtext">Q6. 『코스모스』(칼 세이건, 우주·천문 내용)의 KDC 분류번호로 가장 적절한 것은?</div>
+    <div class="qopt">
+      <label><input type="radio" name="q6" value="a"> 840 (영미문학)</label>
+      <label><input type="radio" name="q6" value="b"> 900 (역사)</label>
+      <label><input type="radio" name="q6" value="c"> 440 (천문학, 자연과학)</label>
+      <label><input type="radio" name="q6" value="d"> 500 (기술과학)</label>
+    </div>
+    <div class="qfb" id="fb6"></div>
+  </div>
+
+  <button onclick="gradeQuiz()" style="background:var(--primary);color:#fff;border:none;border-radius:8px;padding:12px 24px;font-size:.9rem;font-weight:700;cursor:pointer;font-family:inherit;margin-top:6px;width:100%;">
+    ✅ 채점하기
+  </button>
+  <div class="quiz-score" id="qscore"></div>
+</section>
+
+<!-- ══════ 🛠 출처 생성 도구 ══════ -->
+<section class="sec" id="s12">
+  <div class="sh">
+    <div class="sh-lbl">Citation Generator — School APA Style</div>
+    <h2>🛠 출처 생성 도구</h2>
+    <p>자료 유형을 선택하고 정보를 입력하면 우리 학교 출처 표기법에 맞게 자동 생성됩니다.</p>
+  </div>
+  <div class="dvd"></div>
+
+  <div class="callout info" style="margin-bottom:16px;">📌 생성된 출처는 반드시 직접 확인 후 사용하세요. 자동 생성 결과에 오류가 있을 수 있습니다.</div>
+
+  <div class="cite-tool">
+    <div class="cite-field">
+      <label>자료 유형 선택</label>
+      <select id="cite-type" onchange="updateFields()">
+        <option value="book">📚 단행본 (책)</option>
+        <option value="web">🌐 웹페이지</option>
+        <option value="news">📰 신문 기사</option>
+        <option value="video">🎥 동영상</option>
+        <option value="img">🖼 이미지</option>
+        <option value="ai">🤖 생성형 AI</option>
+      </select>
+    </div>
+    <div id="cite-fields"></div>
+    <button class="cite-gen" onclick="generateCite()">✨ 출처 생성하기</button>
+    <div id="cite-output" style="display:none;margin-top:16px;">
+      <div style="font-size:.82rem;font-weight:700;color:var(--primary);margin-bottom:5px;">📋 생성된 출처</div>
+      <div class="cite-result" id="apa-out"></div>
+      <button class="cite-copy" onclick="copyText('apa-out')">복사</button>
+      <div class="callout warn" style="margin-top:10px;">⚠️ 자동 생성 결과는 반드시 직접 확인 후 사용하세요.</div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:16px;">
+    <div class="ct">🦊 Zotero — 무료 출처 관리 프로그램</div>
+    <div style="font-size:.84rem;line-height:1.7;">브라우저 확장 프로그램으로 웹페이지를 클릭 한 번에 저장하고, 다양한 인용 형식으로 자동 변환합니다.</div>
+    <div class="cex">
+      🌐 무료 다운로드: https://www.zotero.org<br>
+      ✅ 브라우저 확장 → 클릭 한 번에 자료 저장<br>
+      ✅ Word·Google Docs 플러그인 지원<br>
+      ✅ 그룹 폴더 공유 (팀 프로젝트에 유용)
+    </div>
+  </div>
+</section>
+
+<!-- ══════ 4. 신간도서(1학기) ══════ -->
+<section class="sec" id="s4">
+  <div class="sh">
+    <div class="sh-lbl">New Arrivals — 1st Semester 2026</div>
+    <h2>신간도서(1학기)</h2>
+    <p>2026학년도 1차 구입예정도서 및 정기간행물 목록입니다. 아래 버튼을 눌러 확인하세요.</p>
+  </div>
+  <div class="dvd"></div>
+
+  <div style="text-align:center;padding:40px 20px;">
+    <div style="font-size:2.5rem;margin-bottom:12px;">📋</div>
+    <div style="font-size:1rem;font-weight:700;color:var(--primary);margin-bottom:6px;">2026학년도 1차 구입예정도서 목록</div>
+    <div style="font-size:.84rem;color:var(--muted);margin-bottom:24px;">정기간행물 포함 · 구글 스프레드시트로 연결됩니다</div>
+    <a href="https://docs.google.com/spreadsheets/d/1B5pdXC-v1FgFql8xiHz5HJcx_OAJOke7/edit?usp=sharing"
+       target="_blank"
+       style="display:inline-flex;align-items:center;gap:10px;background:var(--primary);color:#fff;text-decoration:none;padding:14px 32px;border-radius:10px;font-weight:700;font-size:.95rem;box-shadow:0 4px 14px rgba(27,43,107,.25);">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect x="3" y="3" width="18" height="18" rx="2" fill="#fff" fill-opacity=".2"/>
+        <path d="M8 8h8M8 12h8M8 16h5" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/>
+      </svg>
+      신간도서 목록 보기 →
+    </a>
+  </div>
+</section>
+
+<!-- ══════ 5. 교과군별 인터넷 정보원 ══════ -->
+<section class="sec" id="s5">
+  <div class="sh">
+    <div class="sh-lbl">IB MYP Subject Group Internet Resources</div>
+    <h2>교과군별 인터넷 정보원</h2>
+    <p>IB MYP(Middle Years Programme) 8개 교과군별 신뢰도 높은 인터넷 정보 출처입니다.</p>
+  </div>
+  <div class="dvd"></div>
+  <div class="ibox red">⚠️ <strong>위키백과·나무위키</strong>는 누구나 편집 가능하므로 <strong>1차 자료로 사용 금지</strong>. 주제 파악 후 아래 신뢰 정보원으로 반드시 교차 확인하세요.</div>
+
+  <div class="tbar">
+    <button class="tb active" onclick="st('is','com',this)">🌐 공통</button>
+    <button class="tb" onclick="st('is','ll',this)">📖 언어와 문학</button>
+    <button class="tb" onclick="st('is','la',this)">🌍 언어 습득</button>
+    <button class="tb" onclick="st('is','is',this)">🗺 개인과 사회</button>
+    <button class="tb" onclick="st('is','sc',this)">🔬 과학</button>
+    <button class="tb" onclick="st('is','ma',this)">📐 수학</button>
+    <button class="tb" onclick="st('is','ar',this)">🎨 예술</button>
+    <button class="tb" onclick="st('is','ph',this)">🏃 체육과 건강</button>
+    <button class="tb" onclick="st('is','de',this)">⚙️ 디자인</button>
+  </div>
+
+  <div class="tp active" id="is-com">
+    <div class="callout info" style="margin-bottom:12px;">📌 IB MYP 전 교과군에 활용 가능한 공통 학술 데이터베이스입니다.</div>
+    <a class="lcard" href="https://www.riss.kr" target="_blank"><div class="lic">📚</div><div><div class="ln">RISS (학술연구정보서비스)</div><div class="ld">국내 학위논문·학술지·단행본 무료 검색 — 한국교육학술정보원</div></div></a>
+    <a class="lcard" href="https://www.nl.go.kr" target="_blank"><div class="lic">🏛</div><div><div class="ln">국립중앙도서관</div><div class="ld">국내 최대 도서·자료 검색 및 디지털 원문 제공 &nbsp;|&nbsp; <a href="https://www.nl.go.kr/NL/contents/N50203010000.do" target="_blank" style="color:var(--accent);font-weight:700;" onclick="event.stopPropagation();">🙋 사서에게 물어보세요 →</a></div></div></a>
+    <a class="lcard" href="https://www.data4library.kr/" target="_blank"><div class="lic">📊</div><div><div class="ln">도서관 정보나루</div><div class="ld">전국 도서관 데이터 개방 포털 — 장서·대출·이용통계 제공</div></div></a>
+    <a class="lcard" href="https://scholar.google.co.kr" target="_blank"><div class="lic">🎓</div><div><div class="ln">Google Scholar</div><div class="ld">전 세계 학술 자료 검색 — 인용수·원문 링크 제공</div></div></a>
+    <a class="lcard" href="https://www.bigkinds.or.kr" target="_blank"><div class="lic">📰</div><div><div class="ln">빅카인즈 (BigKinds)</div><div class="ld">1990년~현재 신문 기사 통합 검색 — 한국언론진흥재단</div></div></a>
+    <a class="lcard" href="https://www.britannica.com" target="_blank"><div class="lic">📘</div><div><div class="ln">Encyclopædia Britannica</div><div class="ld">신뢰도 높은 영어 백과사전 — 학생용 무료 검색 가능</div></div></a>
+  </div>
+
+  <div class="tp" id="is-ll">
+    <div class="callout info" style="margin-bottom:12px;">📖 Language and Literature (언어와 문학) — 한국어·문학 분석·텍스트 탐구</div>
+    <a class="lcard" href="https://www.korean.go.kr" target="_blank"><div class="lic">✏️</div><div><div class="ln">국립국어원</div><div class="ld">표준국어대사전, 맞춤법 검사기, 어휘 정보, 한국어 규범</div></div></a>
+    <a class="lcard" href="https://www.ltikorea.or.kr" target="_blank"><div class="lic">🌏</div><div><div class="ln">한국문학번역원</div><div class="ld">한국 문학 작품·작가 정보, 글로벌 문학 현황</div></div></a>
+    <a class="lcard" href="https://www.nl.go.kr" target="_blank"><div class="lic">🏛</div><div><div class="ln">국립중앙도서관 — 고전 문학 자료</div><div class="ld">고전 문학 원문 및 해제 자료 무료 제공</div></div></a>
+    <a class="lcard" href="https://www.yes24.com" target="_blank"><div class="lic">📦</div><div><div class="ln">YES24 도서 정보</div><div class="ld">책 소개·목차·독자 리뷰 — 텍스트 분석 참고용</div></div></a>
+  </div>
+
+  <div class="tp" id="is-la">
+    <div class="callout info" style="margin-bottom:12px;">🌍 Language Acquisition (언어 습득) — 영어 및 제2언어 학습·문화 이해</div>
+    <a class="lcard" href="https://www.bbc.com/learningenglish" target="_blank"><div class="lic">🎙</div><div><div class="ln">BBC Learning English</div><div class="ld">수준별 영어 학습 콘텐츠 및 실생활 영어 제공</div></div></a>
+    <a class="lcard" href="https://www.ted.com" target="_blank"><div class="lic">💡</div><div><div class="ln">TED Talks</div><div class="ld">다양한 주제 영어 강연 — 스크립트·자막 제공</div></div></a>
+    <a class="lcard" href="https://www.britannica.com" target="_blank"><div class="lic">📘</div><div><div class="ln">Encyclopædia Britannica</div><div class="ld">영어 원문 읽기 연습 + 신뢰도 높은 정보 획득 동시 가능</div></div></a>
+    <a class="lcard" href="https://www.merriam-webster.com" target="_blank"><div class="lic">📗</div><div><div class="ln">Merriam-Webster Dictionary</div><div class="ld">영어 정의·어원·예문 제공 — 학습자용 버전 별도 제공</div></div></a>
+  </div>
+
+  <div class="tp" id="is-is">
+    <div class="callout info" style="margin-bottom:12px;">🗺 Individuals and Societies (개인과 사회) — 역사·지리·경제·철학·심리·사회학</div>
+    <a class="lcard" href="https://www.history.go.kr" target="_blank"><div class="lic">🏯</div><div><div class="ln">국사편찬위원회</div><div class="ld">한국사 1차 사료·연표·교육 자료 공식 제공</div></div></a>
+    <a class="lcard" href="https://kosis.kr" target="_blank"><div class="lic">📊</div><div><div class="ln">KOSIS (국가통계포털)</div><div class="ld">인구·경제·사회 분야 공식 통계 — 통계청</div></div></a>
+    <a class="lcard" href="https://www.un.org/sustainabledevelopment" target="_blank"><div class="lic">🌏</div><div><div class="ln">UN SDGs (지속가능발전목표)</div><div class="ld">17개 글로벌 과제 공식 자료 — IB 글로벌 맥락과 직결</div></div></a>
+    <a class="lcard" href="https://ourworldindata.org" target="_blank"><div class="lic">📈</div><div><div class="ln">Our World in Data</div><div class="ld">글로벌 사회·경제·보건 데이터 시각화 — 옥스퍼드대 운영</div></div></a>
+    <a class="lcard" href="https://www.worldbank.org/en/research" target="_blank"><div class="lic">💹</div><div><div class="ln">World Bank Open Data</div><div class="ld">세계은행 경제·개발 공개 데이터셋</div></div></a>
+  </div>
+
+  <div class="tp" id="is-sc">
+    <div class="callout info" style="margin-bottom:12px;">🔬 Sciences (과학) — 생물·화학·물리·환경과학 통합 탐구</div>
+    <a class="lcard" href="https://www.kisti.re.kr" target="_blank"><div class="lic">🔬</div><div><div class="ln">KISTI (한국과학기술정보연구원)</div><div class="ld">과학기술 논문·특허·동향 정보 무료 제공</div></div></a>
+    <a class="lcard" href="https://www.nasa.gov" target="_blank"><div class="lic">🚀</div><div><div class="ln">NASA</div><div class="ld">우주·항공·지구과학 공식 자료 및 이미지 (영어)</div></div></a>
+    <a class="lcard" href="https://www.sciencetimes.co.kr" target="_blank"><div class="lic">📡</div><div><div class="ln">사이언스타임즈</div><div class="ld">과학기술정보통신부 산하 최신 과학 뉴스</div></div></a>
+    <a class="lcard" href="https://www.iucnredlist.org" target="_blank"><div class="lic">🌿</div><div><div class="ln">IUCN Red List</div><div class="ld">멸종위기종 데이터베이스 — 환경과학·생물 탐구에 유용</div></div></a>
+    <a class="lcard" href="https://www.who.int" target="_blank"><div class="lic">🏥</div><div><div class="ln">WHO (세계보건기구)</div><div class="ld">보건·의학·전염병 공식 데이터 (영어)</div></div></a>
+  </div>
+
+  <div class="tp" id="is-ma">
+    <div class="callout info" style="margin-bottom:12px;">📐 Mathematics (수학) — 탐구 기반 수학적 사고와 실생활 연결</div>
+    <a class="lcard" href="https://www.desmos.com" target="_blank"><div class="lic">📈</div><div><div class="ln">Desmos (그래프 계산기)</div><div class="ld">함수 그래프·통계 시각화 무료 온라인 도구 — IB 수업에 적합</div></div></a>
+    <a class="lcard" href="https://nrich.maths.org" target="_blank"><div class="lic">🔢</div><div><div class="ln">NRICH (케임브리지대)</div><div class="ld">단계별 수학 탐구 문제 및 풀이 (영어)</div></div></a>
+    <a class="lcard" href="https://www.geogebra.org" target="_blank"><div class="lic">📐</div><div><div class="ln">GeoGebra</div><div class="ld">기하·대수·통계 시각화 무료 인터랙티브 도구</div></div></a>
+    <a class="lcard" href="https://www.wolframalpha.com" target="_blank"><div class="lic">🧮</div><div><div class="ln">Wolfram Alpha</div><div class="ld">수식 계산·개념 설명·풀이 과정 제공</div></div></a>
+  </div>
+
+  <div class="tp" id="is-ar">
+    <div class="callout info" style="margin-bottom:12px;">🎨 Arts (예술) — 시각예술·음악·연극·댄스 탐구와 창작</div>
+    <a class="lcard" href="https://www.mmca.go.kr" target="_blank"><div class="lic">🖼</div><div><div class="ln">국립현대미술관 (MMCA)</div><div class="ld">현대 미술 전시·소장품·교육 프로그램 공식 정보</div></div></a>
+    <a class="lcard" href="https://artsandculture.google.com" target="_blank"><div class="lic">🎨</div><div><div class="ln">Google Arts & Culture</div><div class="ld">세계 미술관 온라인 관람 — 고화질 작품·예술가 정보</div></div></a>
+    <a class="lcard" href="https://www.melon.com" target="_blank"><div class="lic">🎵</div><div><div class="ln">멜론 음악 정보</div><div class="ld">음악 장르·아티스트·음악사 참고 (음악 교과군 탐구용)</div></div></a>
+    <a class="lcard" href="https://www.guggenheim.org/collection" target="_blank"><div class="lic">🏛</div><div><div class="ln">구겐하임 미술관 컬렉션</div><div class="ld">현대·추상미술 작품 데이터베이스 (영어)</div></div></a>
+  </div>
+
+  <div class="tp" id="is-ph">
+    <div class="callout info" style="margin-bottom:12px;">🏃 Physical and Health Education (체육과 건강) — 신체활동·건강·웰빙 탐구</div>
+    <a class="lcard" href="https://www.sports.or.kr" target="_blank"><div class="lic">⚽</div><div><div class="ln">대한체육회</div><div class="ld">국내 스포츠 종목·역사·규정·정책 공식 정보</div></div></a>
+    <a class="lcard" href="https://www.who.int/health-topics/physical-activity" target="_blank"><div class="lic">🏥</div><div><div class="ln">WHO — Physical Activity</div><div class="ld">신체활동·건강 관련 글로벌 지침 및 데이터 (영어)</div></div></a>
+    <a class="lcard" href="https://www.olympic.org" target="_blank"><div class="lic">🥇</div><div><div class="ln">국제올림픽위원회 (IOC)</div><div class="ld">올림픽 역사·종목·선수 공식 자료 (영어)</div></div></a>
+  </div>
+
+  <div class="tp" id="is-de">
+    <div class="callout info" style="margin-bottom:12px;">⚙️ Design (디자인) — 제품·디지털·환경 디자인 및 기술 탐구</div>
+    <a class="lcard" href="https://www.ideo.com/about" target="_blank"><div class="lic">💡</div><div><div class="ln">IDEO Design Thinking</div><div class="ld">디자인 씽킹 방법론 공식 자료 — IB 디자인 사이클과 연계</div></div></a>
+    <a class="lcard" href="https://www.nia.or.kr" target="_blank"><div class="lic">💻</div><div><div class="ln">한국지능정보사회진흥원 (NIA)</div><div class="ld">디지털·AI·정보화 관련 보고서·통계</div></div></a>
+    <a class="lcard" href="https://www.designmuseum.org" target="_blank"><div class="lic">🏗</div><div><div class="ln">Design Museum (런던)</div><div class="ld">산업·제품·그래픽 디자인 역사·전시 자료 (영어)</div></div></a>
+    <a class="lcard" href="https://www.tinkercad.com" target="_blank"><div class="lic">📦</div><div><div class="ln">Tinkercad</div><div class="ld">3D 모델링·회로 시뮬레이션 무료 온라인 도구</div></div></a>
+  </div>
+</section>
+
+<!-- ══════ 6. 교과군별 추천도서 ══════ -->
+<section class="sec" id="s6">
+  <div class="sh">
+    <div class="sh-lbl">IB MYP Subject Group Reading Recommendations</div>
+    <h2>교과군별 추천도서</h2>
+    <p>2026학년도 교과 추천도서 목록 — IB MYP Unit과 연계한 교과군·학년별 추천도서입니다.</p>
+  </div>
+  <div class="dvd"></div>
+
+  <div class="tbar">
+    <button class="tb active" onclick="st('rb','ll',this)">📖 언어와 문학</button>
+    <button class="tb" onclick="st('rb','la',this)">🌍 언어 습득</button>
+    <button class="tb" onclick="st('rb','is',this)">🗺 개인과 사회</button>
+    <button class="tb" onclick="st('rb','sc',this)">🔬 과학</button>
+    <button class="tb" onclick="st('rb','ma',this)">📐 수학</button>
+    <button class="tb" onclick="st('rb','ar',this)">🎨 예술</button>
+    <button class="tb" onclick="st('rb','ph',this)">🏃 체육과 건강</button>
+    <button class="tb" onclick="st('rb','de',this)">⚙️ 디자인</button>
+    <button class="tb" onclick="st('rb','ca',this)">🌱 진로</button>
+  </div>
+
+  <style>
+  .yr{display:inline-block;padding:1px 7px;border-radius:10px;font-size:.7rem;font-weight:700;margin-right:6px;flex-shrink:0;}
+  .yr1{background:#e8f4fd;color:#1a6fa8;}
+  .yr2{background:#edfcf7;color:#0a6040;}
+  .yr3{background:#fdf3e8;color:#8a4000;}
+  .brec{background:var(--card);border:1px solid var(--border);border-radius:9px;padding:11px 14px;margin-bottom:8px;display:flex;align-items:flex-start;gap:10px;}
+  .brec-body .bt{font-size:.86rem;font-weight:700;color:var(--primary);margin-bottom:2px;}
+  .brec-body .ba{font-size:.76rem;color:var(--muted);margin-bottom:4px;}
+  .brec-body .bk{font-size:.72rem;color:#888;}
+  </style>
+
+  <!-- 언어와 문학 (국어) -->
+  <div class="tp active" id="rb-ll">
+    <div class="brec"><span class="yr yr1">1학년</span><div class="brec-body"><div class="bt">누구나 시 하나쯤 가슴에 품고 산다</div><div class="ba">김선경 | 메이븐</div><div class="bk">#위로 #공감 #101편</div></div></div>
+    <div class="brec"><span class="yr yr1">1학년</span><div class="brec-body"><div class="bt">중독된 아이</div><div class="ba">전건우 외 | 꿈꾸다</div><div class="bk">#유튜브 #가상 #게임 #도피</div></div></div>
+    <div class="brec"><span class="yr yr1">1학년</span><div class="brec-body"><div class="bt">기후위기인간</div><div class="ba">구희 | 엘에이치코리아</div><div class="bk">#일상속실천 #작은변화</div></div></div>
+    <div class="brec"><span class="yr yr1">1학년</span><div class="brec-body"><div class="bt">옥수수 뺑소니</div><div class="ba">박상기 | 창비</div><div class="bk">#거짓말 #선택</div></div></div>
+    <div class="brec"><span class="yr yr2">2학년</span><div class="brec-body"><div class="bt">미디어리터러시, 세상을 읽는 힘</div><div class="ba">강용철, 정형근 | 샘터사</div><div class="bk">#정보과잉시대 #뉴미디어 #비판</div></div></div>
+    <div class="brec"><span class="yr yr2">2학년</span><div class="brec-body"><div class="bt">유시민의 글쓰기 특강</div><div class="ba">유시민 | 생각의 길</div><div class="bk">#글쓰기비결 #노력 #철칙</div></div></div>
+    <div class="brec"><span class="yr yr2">2학년</span><div class="brec-body"><div class="bt">느낌의 공동체</div><div class="ba">신형철 | 문학동네</div><div class="bk">#산문 #문장수집 #독서에세이</div></div></div>
+    <div class="brec"><span class="yr yr3">3학년</span><div class="brec-body"><div class="bt">정의란 무엇인가</div><div class="ba">마이클 샌델 | 와이즈베리</div><div class="bk">#공리주의 #자유주의 #공동체</div></div></div>
+    <div class="brec"><span class="yr yr3">3학년</span><div class="brec-body"><div class="bt">오래된 시의 초대</div><div class="ba">안희진 | 포르체</div><div class="bk">#고전시 #사랑 #이별 #고려가요 #한시</div></div></div>
+    <div class="brec"><span class="yr yr3">3학년</span><div class="brec-body"><div class="bt">생각하는 힘, 글쓰기</div><div class="ba">임택균 외 | 동국대학교출판부</div><div class="bk">#사고력 #보고서 #윤리 #과정</div></div></div>
+  </div>
+
+  <!-- 언어 습득 (영어·중국어) -->
+  <div class="tp" id="rb-la">
+    <div class="brec"><span class="yr yr1">1학년</span><div class="brec-body"><div class="bt">Diary of a Wimpy Kid</div><div class="ba">제프 키니 | Amulet Books</div><div class="bk">#원서 #윔피키드 #중학생 #일상</div></div></div>
+    <div class="brec"><span class="yr yr1">1학년</span><div class="brec-body"><div class="bt">Wonder</div><div class="ba">R. J. Palacio | Random House</div><div class="bk">#원서 #원더 #편견</div></div></div>
+    <div class="brec"><span class="yr yr1">1학년</span><div class="brec-body"><div class="bt">Holes</div><div class="ba">루이스 새커 | Random House</div><div class="bk">#원서 #구덩이 #차별</div></div></div>
+    <div class="brec"><span class="yr yr1">1학년</span><div class="brec-body"><div class="bt">Magic Tree House</div><div class="ba">메리 폽 어즈번 | Random House</div><div class="bk">#원서 #마법의시간여행 #타임슬립</div></div></div>
+    <div class="brec"><span class="yr yr2">2학년</span><div class="brec-body"><div class="bt">세계 축제와 여행</div><div class="ba">김승준 | 피앤시에듀</div><div class="bk">#여행 #관광 #문화 #공동체</div></div></div>
+    <div class="brec"><span class="yr yr2">2학년</span><div class="brec-body"><div class="bt">유산, 문화, 그리고 세계</div><div class="ba">유용욱 | 진인진</div><div class="bk">#유네스코 문화유산 탐방</div></div></div>
+    <div class="brec"><span class="yr yr2">2학년</span><div class="brec-body"><div class="bt">누가 그렸을까? 제목이 뭘까?</div><div class="ba">WG Contents Group | 북핀</div><div class="bk">#명화기억법 #화가</div></div></div>
+    <div class="brec"><span class="yr yr2">2학년</span><div class="brec-body"><div class="bt">영어속담과 명언</div><div class="ba">백만영어연구회 | 백만문화사</div><div class="bk">#독해 #철학 #비유</div></div></div>
+    <div class="brec"><span class="yr yr3">3학년</span><div class="brec-body"><div class="bt">바람을 길들인 풍차소년</div><div class="ba">윌리엄 캄쾀바 | 서해문집</div><div class="bk">#아프리카 #희망 #용기</div></div></div>
+    <div class="brec"><span class="yr yr3">3학년</span><div class="brec-body"><div class="bt">The Boy Who Harnessed the Wind</div><div class="ba">Kamkwamba, William | Puffin</div><div class="bk">#원서 #바람을길들인풍차소년</div></div></div>
+    <div class="brec"><span class="yr yr3">3학년 (중국어)</span><div class="brec-body"><div class="bt">지금은 중국을 읽을 시간 1, 2</div><div class="ba">중국을읽어주는중국어교사모임 | 민규</div><div class="bk">#중국문화 #역사</div></div></div>
+    <div class="brec"><span class="yr yr3">3학년 (중국어)</span><div class="brec-body"><div class="bt">지금은 대만을 읽을 시간</div><div class="ba">서울중국어교사회 | 민규</div><div class="bk">#대만문화 #역사</div></div></div>
+    <div class="brec"><span class="yr yr3">3학년 (중국어)</span><div class="brec-body"><div class="bt">중국문화 한상차림</div><div class="ba">박민수 | 한국문화사</div><div class="bk">#중국어 #중국문화 #사고 #행동</div></div></div>
+  </div>
+
+  <!-- 개인과 사회 (도덕·사회·역사) -->
+  <div class="tp" id="rb-is">
+    <div class="brec"><span class="yr yr1">1학년 (도덕)</span><div class="brec-body"><div class="bt">행복하냐는 질문에 대답할 수 없다면</div><div class="ba">알랭 드 보통 | 미래엔아이세움</div><div class="bk">#마음 #심리 #감정조절</div></div></div>
+    <div class="brec"><span class="yr yr1">1학년 (도덕)</span><div class="brec-body"><div class="bt">지속가능한 세상에서 동물과 공존한다는 것</div><div class="ba">배성호, 주수원 | 이상북</div><div class="bk">#지속가능 #동물권 #공존 #지구공동체</div></div></div>
+    <div class="brec"><span class="yr yr1">1학년 (사회)</span><div class="brec-body"><div class="bt">청소년을 위한 인권 에세이</div><div class="ba">구정화 | 해냄</div><div class="bk">#존엄 #타인의권리 #인권감수성 #토론</div></div></div>
+    <div class="brec"><span class="yr yr1">1학년 (사회)</span><div class="brec-body"><div class="bt">미디어 리터러시 쫌 아는 10대</div><div class="ba">금준경 | 풀</div><div class="bk">#정보선별 #가짜뉴스 #편견 #혐오표현</div></div></div>
+    <div class="brec"><span class="yr yr2">2학년 (도덕)</span><div class="brec-body"><div class="bt">나의 완벽한 장례식</div><div class="ba">조현선 | 북로망</div><div class="bk">#소설 #죽음 #관계 #미스터리</div></div></div>
+    <div class="brec"><span class="yr yr2">2학년 (도덕)</span><div class="brec-body"><div class="bt">청소년을 위한 정의론</div><div class="ba">강영계 | 해냄</div><div class="bk">#동양사상 #서양철학 #공동체 #자유 #평등</div></div></div>
+    <div class="brec"><span class="yr yr2">2학년 (역사)</span><div class="brec-body"><div class="bt">청소년을 위한 세계사: 서양편</div><div class="ba">이강무 | 휴머니스트</div><div class="bk">#선사 #고대 #중세 #근대 #현대</div></div></div>
+    <div class="brec"><span class="yr yr2">2학년 (역사)</span><div class="brec-body"><div class="bt">청소년을 위한 세계사: 동양편</div><div class="ba">우경윤 | 휴머니스트</div><div class="bk">#중국 #현대 #일본 #서아시아 #인도</div></div></div>
+    <div class="brec"><span class="yr yr3">3학년 (사회)</span><div class="brec-body"><div class="bt">역사가 묻고 지리가 답하다</div><div class="ba">마경묵, 박선희 | 지상의책</div><div class="bk">#한반도 #신분 #정조 #조선</div></div></div>
+    <div class="brec"><span class="yr yr3">3학년 (사회)</span><div class="brec-body"><div class="bt">청소년을 위한 돈이 되는 경제 교과서</div><div class="ba">신동국 | 처음북스</div><div class="bk">#돈 #투자 #금융지식 #경제적자유</div></div></div>
+    <div class="brec"><span class="yr yr3">3학년 (역사)</span><div class="brec-body"><div class="bt">어린이를 위한 역사의 쓸모, 중국의 고구려사 왜곡</div><div class="ba">최태성 | 다산어린</div><div class="bk">#역사인식 #역사속인물들</div></div></div>
+    <div class="brec"><span class="yr yr3">3학년 (역사)</span><div class="brec-body"><div class="bt">중국의 고구려사 왜곡</div><div class="ba">최광식 | 살림</div><div class="bk">#동북공정 #고구려정체성</div></div></div>
+  </div>
+
+  <!-- 과학 -->
+  <div class="tp" id="rb-sc">
+    <div class="brec"><span class="yr yr1">1학년</span><div class="brec-body"><div class="bt">정재승의 과학콘서트</div><div class="ba">정재승 | 어크로스</div><div class="bk">#머피의법칙 #교양과학</div></div></div>
+    <div class="brec"><span class="yr yr1">1학년</span><div class="brec-body"><div class="bt">십대, 별과 우주를 사색해야 하는 이유</div><div class="ba">이광식 | 더숲</div><div class="bk">#우주 #별 #인생의가치</div></div></div>
+    <div class="brec"><span class="yr yr1">1학년</span><div class="brec-body"><div class="bt">세상이 온통 과학이네</div><div class="ba">최은정 | 알에이치코리아</div><div class="bk">#실험 #일상생활 #과학원리</div></div></div>
+    <div class="brec"><span class="yr yr1">1학년</span><div class="brec-body"><div class="bt">재밌어서 밤새 읽는 화학이야기</div><div class="ba">사마키 다케오 | 더숲</div><div class="bk">#생활 #실험 #일상</div></div></div>
+    <div class="brec"><span class="yr yr2">2학년</span><div class="brec-body"><div class="bt">보이지 않는 것들의 물리학</div><div class="ba">이순칠 | 해나무</div><div class="bk">#전자기학 #상대론 #양자역학</div></div></div>
+    <div class="brec"><span class="yr yr2">2학년</span><div class="brec-body"><div class="bt">세상에서 가장 재미있는 32가지 생물학이야기</div><div class="ba">이나가키 히데히로 | 사람과나무사이</div><div class="bk">#펭귄 #쇠무릎 #개복치 #기상천외</div></div></div>
+    <div class="brec"><span class="yr yr2">2학년</span><div class="brec-body"><div class="bt">물질의 세계는 어떻게 만들어졌을까?</div><div class="ba">애드 콘웨이 | 인플루엔셜</div><div class="bk">#자원 #문명 #세계 #현실</div></div></div>
+    <div class="brec"><span class="yr yr3">3학년</span><div class="brec-body"><div class="bt">10대를 위한 뇌 과학 수업</div><div class="ba">안데르스 한센 | 판퍼블리싱</div><div class="bk">#집중력 #스마트폰부작용</div></div></div>
+    <div class="brec"><span class="yr yr3">3학년</span><div class="brec-body"><div class="bt">하루 한 권, 일상 속 화학반응</div><div class="ba">사이토 가쓰히로 | 드루</div><div class="bk">#일상과학 #과학의세계 #교양과학</div></div></div>
+    <div class="brec"><span class="yr yr3">3학년</span><div class="brec-body"><div class="bt">중학생의 유전학은 다르다</div><div class="ba">완두 프로젝트팀 | 블루무스</div><div class="bk">#멘델 #유전자가위</div></div></div>
+    <div class="brec"><span class="yr yr3">3학년</span><div class="brec-body"><div class="bt">요즘 청소년을 위한 화학의 쓸모</div><div class="ba">정병진 | 청어람미디어</div><div class="bk">#화학 #실험 #기초과학</div></div></div>
+  </div>
+
+  <!-- 수학 -->
+  <div class="tp" id="rb-ma">
+    <div class="brec"><span class="yr yr1">1학년</span><div class="brec-body"><div class="bt">수학의 발견 수학의 발명</div><div class="ba">앤 루니 | 베누스</div><div class="bk">#수학사 #개념 #세상이해</div></div></div>
+    <div class="brec"><span class="yr yr1">1학년</span><div class="brec-body"><div class="bt">숫자없는 수학책</div><div class="ba">마일로 베크먼 | 시공사</div><div class="bk">#퍼즐 #모양 #관계 #추상수학</div></div></div>
+    <div class="brec"><span class="yr yr1">1학년</span><div class="brec-body"><div class="bt">신박한 수학 사전</div><div class="ba">벤 올린 | 웅진지식하우스</div><div class="bk">#수학적유머 #스토리텔러</div></div></div>
+    <div class="brec"><span class="yr yr1">1학년</span><div class="brec-body"><div class="bt">수학은 어떻게 무기가 되는가</div><div class="ba">다카하시 요이치 | 센시오</div><div class="bk">#수학적사고 #숫자</div></div></div>
+    <div class="brec"><span class="yr yr2">2학년</span><div class="brec-body"><div class="bt">요즘 애들 수학</div><div class="ba">임청 | 초록비책공방</div><div class="bk">#수포자 #우리주변 #쉬운수학 #개념</div></div></div>
+    <div class="brec"><span class="yr yr2">2학년</span><div class="brec-body"><div class="bt">읽으면 수학천재가 되는 만화책 2</div><div class="ba">김지영 | 올드스테어즈</div><div class="bk">#숫자 #유리수 #방정식 #함수 #삼각형</div></div></div>
+    <div class="brec"><span class="yr yr3">3학년</span><div class="brec-body"><div class="bt">십대를 위한 사계절 수학 산책이야기</div><div class="ba">염지현 | 팜파스</div><div class="bk">#일상수학 #수학흥미 #삶속수학</div></div></div>
+    <div class="brec"><span class="yr yr3">3학년</span><div class="brec-body"><div class="bt">눈이 트이는 수학 센스</div><div class="ba">하나키 료 | 시그마북스</div><div class="bk">#수 #도형 #수감각</div></div></div>
+    <div class="brec"><span class="yr yr3">3학년</span><div class="brec-body"><div class="bt">수학의 숲을 걷다</div><div class="ba">송용진 | 블랙피쉬</div><div class="bk">#수학기초 #수학개념</div></div></div>
+    <div class="brec"><span class="yr yr3">3학년</span><div class="brec-body"><div class="bt">야구×수학</div><div class="ba">류선규, 홍석만 | 페이스메이커</div><div class="bk">#야구장 #통계 #함수 #경우의수</div></div></div>
+  </div>
+
+  <!-- 예술 (미술·음악) -->
+  <div class="tp" id="rb-ar">
+    <div class="brec"><span class="yr yr1">1학년 (음악)</span><div class="brec-body"><div class="bt">클래식, 음악, 뭔데 이렇게 쉬워?</div><div class="ba">나카가와 유스케 | 리듬문고</div><div class="bk">#클래식입문 #감상 #작곡가</div></div></div>
+    <div class="brec"><span class="yr yr1">1학년 (음악)</span><div class="brec-body"><div class="bt">K-POP에서 만난 클래식 예술 살롱</div><div class="ba">지나 김 | 지식과감성</div><div class="bk">#클래식 #고전문학 #리듬 #예술</div></div></div>
+    <div class="brec"><span class="yr yr1">1학년 (음악)</span><div class="brec-body"><div class="bt">K-컬쳐 트렌드 2026</div><div class="ba">정민아 외 | 미다스북</div><div class="bk">#대중음악 #영화 #드라마 #웹툰</div></div></div>
+    <div class="brec"><span class="yr yr1">1학년 (음악)</span><div class="brec-body"><div class="bt">30일 밤의 뮤지컬</div><div class="ba">윤하정 | 동양북스</div><div class="bk">#뮤지컬 #오페라 #역사 #배우</div></div></div>
+    <div class="brec"><span class="yr yr2">2학년 (미술)</span><div class="brec-body"><div class="bt">디자인의 디자인</div><div class="ba">하라 켄야 | 안그라픽스</div><div class="bk">#리디자인 #무인양품 #독창성 #생활</div></div></div>
+    <div class="brec"><span class="yr yr2">2학년 (미술)</span><div class="brec-body"><div class="bt">BIG 아이디어 발상 31</div><div class="ba">류진한 | 학지사비즈</div><div class="bk">#광고 #마케팅 #아이디어</div></div></div>
+    <div class="brec"><span class="yr yr2">2학년 (미술)</span><div class="brec-body"><div class="bt">브랜드 디자인, 이렇게 하면 되나요?</div><div class="ba">백디 | 제이펍</div><div class="bk">#SNS #온라인 #비즈니스 #브랜딩</div></div></div>
+    <div class="brec"><span class="yr yr2">2학년 (미술)</span><div class="brec-body"><div class="bt">단순한 어반 스케치</div><div class="ba">단드로잉 | 이종문화사</div><div class="bk">#드로잉 #펜 #나무 #건물</div></div></div>
+    <div class="brec"><span class="yr yr3">3학년 (미술)</span><div class="brec-body"><div class="bt">미술관에 간 뇌과학자</div><div class="ba">송주현 | 어바웃어북</div><div class="bk">#뇌 #신경세포 #화가의뇌 #예술감상</div></div></div>
+    <div class="brec"><span class="yr yr3">3학년 (미술)</span><div class="brec-body"><div class="bt">미술관에 간 인문학자</div><div class="ba">안현배 | 어바웃어북</div><div class="bk">#미술독법 #도판 #조각 #인간의삶</div></div></div>
+    <div class="brec"><span class="yr yr3">3학년 (미술)</span><div class="brec-body"><div class="bt">쫌 이상한 미술시간</div><div class="ba">이종원 외 | 창비</div><div class="bk">#흥미로운미술 #역할 #진로</div></div></div>
+    <div class="brec"><span class="yr yr3">3학년 (미술)</span><div class="brec-body"><div class="bt">볼수록 아름다운 우리 그림</div><div class="ba">이소영 | 미술문화</div><div class="bk">#전통회화 #민속 #회화 #동양화</div></div></div>
+  </div>
+
+  <!-- 체육과 건강 -->
+  <div class="tp" id="rb-ph">
+    <div class="brec"><span class="yr yr1">1학년</span><div class="brec-body"><div class="bt">운동의 뇌과학</div><div class="ba">제니퍼 헤이스 | 현대지성</div><div class="bk">#운동의힘 #불안 #무기력 #게으름</div></div></div>
+    <div class="brec"><span class="yr yr1">1학년</span><div class="brec-body"><div class="bt">이기고 싶으면 스포츠 과학</div><div class="ba">제니퍼 스완슨 | 다른</div><div class="bk">#과학 #기술 #수학 #STEAM #인포그래픽</div></div></div>
+    <div class="brec"><span class="yr yr1">1학년</span><div class="brec-body"><div class="bt">쫌 이상한 체육시간</div><div class="ba">최진환 | 창비교육</div><div class="bk">#스포츠역사 #문화 #남북관계 #사회연결고리</div></div></div>
+    <div class="brec"><span class="yr yr1">1학년</span><div class="brec-body"><div class="bt">디지털 기술과 미래 스포츠</div><div class="ba">샤샤 L. 슈미트 | 한울</div><div class="bk">#스포츠테크 #로봇공학 #인공지능</div></div></div>
+    <div class="brec"><span class="yr yr2">2학년</span><div class="brec-body"><div class="bt">스트레칭의 과학</div><div class="ba">리다 말렉 | 사이언스북스</div><div class="bk">#해부학 #유연성</div></div></div>
+    <div class="brec"><span class="yr yr2">2학년</span><div class="brec-body"><div class="bt">10대와 통하는 스포츠 이야기</div><div class="ba">탁민혁, 김윤진 | 철수와영희</div><div class="bk">#스포츠속불평등 #저항 #사회관계</div></div></div>
+    <div class="brec"><span class="yr yr2">2학년</span><div class="brec-body"><div class="bt">선생님이 들려주는 스포츠 이야기</div><div class="ba">조보성 | 금성</div><div class="bk">#구기 #동계스포츠</div></div></div>
+    <div class="brec"><span class="yr yr2">2학년</span><div class="brec-body"><div class="bt">스포츠, AI와 동행하다</div><div class="ba">크리스 브래디 외 | 성안당</div><div class="bk">#스포츠산업 #AI활용</div></div></div>
+    <div class="brec"><span class="yr yr3">3학년</span><div class="brec-body"><div class="bt">최고의 움직임은 어떻게 만들어지는가</div><div class="ba">롭 그레이 | 코치라운드</div><div class="bk">#기술 #움직임 #타이밍 #연습</div></div></div>
+    <div class="brec"><span class="yr yr3">3학년</span><div class="brec-body"><div class="bt">올림픽이 끝나면 패럴림픽이 시작됩니다</div><div class="ba">김양희 | 다정한책</div><div class="bk">#장애인스포츠 #비장애 #평등 #도전 #성취</div></div></div>
+    <div class="brec"><span class="yr yr3">3학년</span><div class="brec-body"><div class="bt">AI와 스포츠 전략</div><div class="ba">국창민 | 커뮤니케이션북스</div><div class="bk">#알고리즘 #예측 #데이터</div></div></div>
+    <div class="brec"><span class="yr yr3">3학년</span><div class="brec-body"><div class="bt">스포츠 인문학 수업</div><div class="ba">강현희 | 클랙북스</div><div class="bk">#세계사 #한국사 #과학 #미디어 #윤리</div></div></div>
+  </div>
+
+  <!-- 디자인 (가정·기술·정보) -->
+  <div class="tp" id="rb-de">
+    <div class="brec"><span class="yr yr1">1학년 (기술)</span><div class="brec-body"><div class="bt">지구를 위해 달려라</div><div class="ba">서지원 | 우리학교</div><div class="bk">#빈곤 #환경오염 #소외 #기술의쓸모</div></div></div>
+    <div class="brec"><span class="yr yr1">1학년 (정보)</span><div class="brec-body"><div class="bt">알고있니? 알고리즘</div><div class="ba">소이언 | 우리학교</div><div class="bk">#빅데이터 #인공지능 #코딩 #머신러닝</div></div></div>
+    <div class="brec"><span class="yr yr1">1학년 (정보)</span><div class="brec-body"><div class="bt">딥페이크부터 AI 저작권까지 과학을 말해요</div><div class="ba">양성윤 | 개암나무</div><div class="bk">#규제 #논리 #창작물 #동물실험</div></div></div>
+    <div class="brec"><span class="yr yr1">1학년 (정보)</span><div class="brec-body"><div class="bt">질문으로 답을 찾는 인공지능 윤리 수업</div><div class="ba">박형빈 | 한언출판사</div><div class="bk">#편리함 #판단력 #선택</div></div></div>
+    <div class="brec"><span class="yr yr1">1학년 (정보)</span><div class="brec-body"><div class="bt">오늘 할 일을 내일로 미루는 너에게</div><div class="ba">고정욱 | 풀빛</div><div class="bk">#자기통제력 #성공 #스트레스관리</div></div></div>
+    <div class="brec"><span class="yr yr2">2학년 (가정)</span><div class="brec-body"><div class="bt">불량가족 레시피</div><div class="ba">손현주 | 문학동네</div><div class="bk">#소설 #가족위기 #가족해체 #불균형</div></div></div>
+    <div class="brec"><span class="yr yr2">2학년 (가정)</span><div class="brec-body"><div class="bt">인간이 만든 위대한 속임수, 식품 첨가물</div><div class="ba">아베 쓰까사 | 국일미디어</div><div class="bk">#초가공 #식품첨가물 #과자</div></div></div>
+    <div class="brec"><span class="yr yr2">2학년 (가정)</span><div class="brec-body"><div class="bt">지구를 살리는 옷장</div><div class="ba">박진영, 신하나 | 창비</div><div class="bk">#환경오염 #동물학대 #지속가능한패션</div></div></div>
+    <div class="brec"><span class="yr yr2">2학년 (가정)</span><div class="brec-body"><div class="bt">오늘 하루가 힘겨운 너희들에게</div><div class="ba">오은영 | 녹색지팡이</div><div class="bk">#사춘기 #위로 #성장 #조언</div></div></div>
+    <div class="brec"><span class="yr yr3">3학년 (기술)</span><div class="brec-body"><div class="bt">상상하는 공학 진화하는 인간</div><div class="ba">KAIST기계공학과 | 해냄</div><div class="bk">#첨단기술 #신기술 #발전</div></div></div>
+  </div>
+
+  <!-- 진로 -->
+  <div class="tp" id="rb-ca">
+    <div class="brec"><span class="yr yr1">1학년</span><div class="brec-body"><div class="bt">당나귀는 당나귀답게</div><div class="ba">아지스 네신 | 푸른숲주니어</div><div class="bk">#14편우화 #현실 #웃음</div></div></div>
+    <div class="brec"><span class="yr yr1">1학년</span><div class="brec-body"><div class="bt">나는 어떤 사람이 되고 싶었을까?</div><div class="ba">이아진 | 체인지업</div><div class="bk">#진로선택 #자기계발 #꿈</div></div></div>
+    <div class="brec"><span class="yr yr2">2학년</span><div class="brec-body"><div class="bt">하고 싶은 걸 하면서 행복하게 살고 싶어</div><div class="ba">김태연 | 체인지업</div><div class="bk">#꿈탐색 #사례 #진로상담</div></div></div>
+    <div class="brec"><span class="yr yr2">2학년</span><div class="brec-body"><div class="bt">꿈을 찾아주는 네비게이터</div><div class="ba">정효경 | 마리북스</div><div class="bk">#다중지능 #적성</div></div></div>
+    <div class="brec"><span class="yr yr3">3학년</span><div class="brec-body"><div class="bt">공부, 네 안에 춤추는 동기를 찾아라</div><div class="ba">송인섭 | 대교출판</div><div class="bk">#공부동기 #자기주도학습 #생각</div></div></div>
+    <div class="brec"><span class="yr yr3">3학년</span><div class="brec-body"><div class="bt">하이브리드 이과생</div><div class="ba">최규희 | KMD</div><div class="bk">#이과 #외고 #한의사 #인스타</div></div></div>
+  </div>
+</section>
+
+<!-- ══════ 7. 학문적 진실성 ══════ -->
+<section class="sec" id="s7">
+  <div class="sh">
+    <div class="sh-lbl">Academic Integrity — IB Policy 2023</div>
+    <h2>학문적 진실성</h2>
+    <p>IB 2023 정책 기반. 정직하고 책임감 있는 학문 활동의 기반입니다.</p>
+  </div>
+  <div class="dvd"></div>
+  <div class="card">
+    <div class="ct">🌟 IB 학문적 진실성 6대 핵심 가치</div>
+    <div class="val-grid">
+      <div class="val-card"><div class="val-icon">💎</div><div class="val-ko">정직 (Honesty)</div><div class="val-en">모든 학문 활동에서 진실하게</div></div>
+      <div class="val-card"><div class="val-icon">🤝</div><div class="val-ko">신뢰 (Trust)</div><div class="val-en">교사·동료와의 신뢰 관계 유지</div></div>
+      <div class="val-card"><div class="val-icon">⚖️</div><div class="val-ko">공정 (Fairness)</div><div class="val-en">모두에게 평등한 기회 보장</div></div>
+      <div class="val-card"><div class="val-icon">🌿</div><div class="val-ko">존중 (Respect)</div><div class="val-en">타인의 지적 노력과 아이디어 존중</div></div>
+      <div class="val-card"><div class="val-icon">🎯</div><div class="val-ko">책임 (Responsibility)</div><div class="val-en">자신의 행동 결과에 책임지기</div></div>
+      <div class="val-card"><div class="val-icon">🦁</div><div class="val-ko">용기 (Courage)</div><div class="val-en">옳은 일을 위해 솔직하게 행동하기</div></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="ct">🚫 부정행위 유형</div>
+    <ul style="list-style:none;display:flex;flex-direction:column;gap:9px;margin-top:4px;">
+      <li style="display:flex;gap:10px;font-size:.84rem;line-height:1.6;"><span>📋</span><div><strong>표절 (Plagiarism):</strong> 타인의 문장·아이디어·이미지를 출처 없이 사용. 인터넷 복사·붙여넣기 포함.</div></li>
+      <li style="display:flex;gap:10px;font-size:.84rem;line-height:1.6;"><span>🙈</span><div><strong>부정행위 (Cheating):</strong> 시험 중 허용되지 않은 자료·도구 사용 또는 타인 답안 베끼기.</div></li>
+      <li style="display:flex;gap:10px;font-size:.84rem;line-height:1.6;"><span>🤫</span><div><strong>공모 (Collusion):</strong> 허가 없이 다른 학생의 과제물 공유 또는 대신 수행.</div></li>
+      <li style="display:flex;gap:10px;font-size:.84rem;line-height:1.6;"><span>♻️</span><div><strong>이중 제출 (Duplication of Work):</strong> 이미 제출한 과제물을 다시 제출하는 행위.</div></li>
+      <li style="display:flex;gap:10px;font-size:.84rem;line-height:1.6;"><span>🔬</span><div><strong>데이터 조작 (Fabrication/Falsification):</strong> 실험 결과·데이터·인용 자료 허위 작성 또는 변형.</div></li>
+      <li style="display:flex;gap:10px;font-size:.84rem;line-height:1.6;"><span>🤖</span><div><strong>AI 도구 남용:</strong> AI 생성 내용을 자신이 작성한 것처럼 제출. 사용 시 교사 지침·학교 정책 준수 필수.</div></li>
+    </ul>
+  </div>
+  <div class="card">
+    <div class="ct">💚 올바른 학문 활동 체크리스트</div>
+    <ul class="chk">
+      <li>자료를 참고할 때 <strong>출처(저자·제목·연도·URL)</strong>를 반드시 표기합니다.</li>
+      <li>타인의 문장을 그대로 가져올 때는 <strong>인용부호(" ")</strong>를 사용합니다.</li>
+      <li>AI 도구를 사용한 경우 <strong>사용 여부와 방식</strong>을 투명하게 공개합니다.</li>
+      <li>다른 사람의 아이디어를 요약할 때도 <strong>출처를 표기</strong>합니다.</li>
+      <li>모르거나 어려울 때는 <strong>교사·사서 선생님께 먼저 질문</strong>합니다.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ══════ 8. 출처 표기법 ══════ -->
+<section class="sec" id="s8">
+  <div class="sh">
+    <div class="sh-lbl">Citation Guide — APA 7th (School Adapted)</div>
+    <h2>출처 표기법</h2>
+    <p>APA 7판 영문 기준을 따르되, 우리 학교 스타일로 재정리한 가이드입니다.</p>
+  </div>
+  <div class="dvd"></div>
+
+  <!-- 4요소 -->
+  <div class="card" style="margin-bottom:16px;">
+    <div class="ct">STEP 1. 자료 출처의 4요소 확인</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px;">
+      <div style="display:flex;align-items:center;gap:12px;background:#FFF9E8;border-radius:8px;padding:11px 14px;">
+        <div style="background:#FFD600;color:#5a3e00;font-weight:800;font-size:.85rem;padding:5px 14px;border-radius:20px;flex-shrink:0;">누가</div>
+        <div style="font-size:.83rem;color:#444;">저자명, 단체명, 제작사명</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:12px;background:#FFF0F0;border-radius:8px;padding:11px 14px;">
+        <div style="background:#FF8080;color:#fff;font-weight:800;font-size:.85rem;padding:5px 14px;border-radius:20px;flex-shrink:0;">언제</div>
+        <div style="font-size:.83rem;color:#444;">발행년도, 제작년도, 게시년월일</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:12px;background:#F0FAF4;border-radius:8px;padding:11px 14px;">
+        <div style="background:#4CAF7D;color:#fff;font-weight:800;font-size:.85rem;padding:5px 8px;border-radius:20px;flex-shrink:0;">무엇을</div>
+        <div style="font-size:.83rem;color:#444;">자료의 제목 (책, 웹, 동영상, 이미지)</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:12px;background:#F2EFFF;border-radius:8px;padding:11px 14px;">
+        <div style="background:#9B7FD4;color:#fff;font-weight:800;font-size:.85rem;padding:5px 10px;border-radius:20px;flex-shrink:0;">어디서</div>
+        <div style="font-size:.83rem;color:#444;">출판사, 웹사이트명, 플랫폼명 + URL</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 공통 규칙 -->
+  <div class="ibox blue" style="margin-bottom:18px;">
+    <strong>📌 공통 규칙</strong><br>
+    ① 각 기술 요소는 <strong>마침표(.)</strong>로 구분 표기<br>
+    ② 날짜 형식: <code>(2026)</code> 또는 <code>(2026.8.15.)</code> — 날짜 모를 때 <code>(n.d.)</code><br>
+    ③ URL은 전체 주소 표기 — <strong>https://~ 끝에 마침표 금지</strong><br>
+    ④ 4요소가 갖추어진 신뢰도 높은 자료 조사 권장
+  </div>
+
+  <div class="ct" style="font-size:.95rem;margin-bottom:12px;">STEP 2. 자료 유형별 작성법</div>
+
+  <div class="tbar">
+    <button class="tb active" onclick="st('ct','book',this)">📚 단행본</button>
+    <button class="tb" onclick="st('ct','web',this)">🌐 웹페이지</button>
+    <button class="tb" onclick="st('ct','news',this)">📰 신문</button>
+    <button class="tb" onclick="st('ct','video',this)">🎥 동영상</button>
+    <button class="tb" onclick="st('ct','img',this)">🖼 이미지</button>
+    <button class="tb" onclick="st('ct','ai',this)">🤖 생성형 AI</button>
+  </div>
+
+  <!-- 단행본 -->
+  <div class="tp active" id="ct-book">
+    <div class="card">
+      <div class="ct">📚 단행본 (책)</div>
+      <div class="cex">저자. (출판연도). 도서명. 출판사.</div>
+      <div class="callout tip" style="margin-top:10px;">
+        💡 저자(단체명)와 출판사가 동일하면 출판사 생략<br>
+        💡 저자는 최대 20명까지 모두 작성 가능
+      </div>
+      <div style="margin-top:14px;font-size:.82rem;font-weight:700;color:var(--primary);margin-bottom:6px;">✏️ 예시</div>
+      <div class="cex">
+        김정직. (2023). 나를 지키는 정직한 글쓰기. 미래에듀.<br><br>
+        온정덕, 변영임, 안니, 유수정. (2018). 교실 속으로 간 이해중심 교육과정. 살림터.
+      </div>
+    </div>
+  </div>
+
+  <!-- 웹페이지 -->
+  <div class="tp" id="ct-web">
+    <div class="card">
+      <div class="ct">🌐 웹페이지</div>
+      <div class="cex">저자. (게시년.월.일.). 웹페이지 제목. 웹사이트명. URL</div>
+      <div class="callout tip" style="margin-top:10px;">
+        💡 저자 없을 때 → 제목을 맨 앞으로<br>
+        💡 저자(단체명)와 웹사이트명 중복이면 → 웹사이트명 생략<br>
+        💡 게시 날짜 없을 때 → <code>(n.d.)</code>
+      </div>
+      <div style="margin-top:14px;font-size:.82rem;font-weight:700;color:var(--primary);margin-bottom:6px;">✏️ 예시</div>
+      <div class="cex">
+        기후에너지환경부. (2025.12.29.). 겨울철 옷 한 벌이 만드는 탄소발자국. 네이버블로그. https://blog.naver.com/PostView.naver?blogId=mceekorea&amp;logNo=224126641705<br><br>
+        경희대학교중앙도서관. (2025.10.15.). APA 7판 작성법 가이드. https://libguides.khu.ac.kr/seoul/citationNreferencing/apastyle
+      </div>
+    </div>
+  </div>
+
+  <!-- 신문 -->
+  <div class="tp" id="ct-news">
+    <div class="card">
+      <div class="ct">📰 신문 기사</div>
+      <div class="cex">저자. (발행년.월.일.). 기사 제목. 신문사명. URL</div>
+      <div class="callout tip" style="margin-top:10px;">
+        💡 인쇄 신문은 URL 대신 <code>p.페이지번호</code> 표기
+      </div>
+      <div style="margin-top:14px;font-size:.82rem;font-weight:700;color:var(--primary);margin-bottom:6px;">✏️ 예시</div>
+      <div class="cex">
+        김도연. (2026.1.8.). 서울대 첫 'AI 가이드라인'제정..."AI 결과물 책임은 본인에게". 조선일보. https://www.chosun.com/national/national_general/2026/01/08/V5Y7TEN5RNFE7D7OLZMZST4ZZY/<br><br>
+        곽아람. (2021.10.2.). 책 빨리 읽는 법. 중앙일보, p.19.
+      </div>
+    </div>
+  </div>
+
+  <!-- 동영상 -->
+  <div class="tp" id="ct-video">
+    <div class="card">
+      <div class="ct">🎥 동영상</div>
+      <div class="cex">저자[채널명]. (게시년.월.일.). 제목[동영상]. 플랫폼명. URL</div>
+      <div class="callout tip" style="margin-top:10px;">
+        💡 <strong>[동영상]</strong> 표시 필수<br>
+        💡 실제 저자명 모를 경우 → 채널명으로 저자명 표기<br>
+        💡 플랫폼명: YouTube, 넷플릭스, TED 등
+      </div>
+      <div style="margin-top:14px;font-size:.82rem;font-weight:700;color:var(--primary);margin-bottom:6px;">✏️ 예시</div>
+      <div class="cex">
+        한국저작권위원회. (2016.8.1.). 저작권이란 무엇인가[동영상]. YouTube. https://www.youtube.com/watch?v=qyIbtz-l6q8<br><br>
+        크랩KLAB. (2023.5.31.). 95년 지켜왔던 미키마우스 저작권이 끝나는 이유[동영상]. YouTube. https://www.youtube.com/watch?v=QpsQzYX453U<br><br>
+        이정모[세바시강연]. (2025.6.20.). AI시대 미래를 결정하는 '과학 문해력'을 키우는 법[동영상]. YouTube. https://www.youtube.com/watch?v=-4p-7dTLdK8
+      </div>
+    </div>
+  </div>
+
+  <!-- 이미지 -->
+  <div class="tp" id="ct-img">
+    <div class="card">
+      <div class="ct">🖼 이미지</div>
+      <div class="cex">저자. (연도). 작품명[자료형태]. 사이트명. URL</div>
+      <div class="callout tip" style="margin-top:10px;">
+        💡 저자 모를 때 → 작품명을 저자 자리에 작성<br>
+        💡 제목 없을 때 → 이미지 설명 작성<br>
+        💡 날짜 모를 때 → <code>(n.d.)</code><br>
+        💡 자료형태: [사진] [그림] [도표] [동영상] [카드뉴스] [오디오팟캐스트] [앨범] 등
+      </div>
+      <div style="margin-top:14px;font-size:.82rem;font-weight:700;color:var(--primary);margin-bottom:6px;">✏️ 예시</div>
+      <div class="cex">
+        이재현. (연도미상). 대학교 도서관[사진]. 공유마당. https://gongu.copyright.or.kr/gongu/wrt/wrt/view.do?wrtSn=13333855&amp;menuNo=200018<br><br>
+        김홍도. (18세기). 씨름[그림]. 국립중앙박물관. https://www.museum.go.kr/site/main/relic/search/view?relicId=551<br><br>
+        [책을 보고 있는 갈색 푸들]. (n.d.). [사진]. 네이버 블로그. https://blog.naver.com/example/12345
+      </div>
+    </div>
+  </div>
+
+  <!-- 생성형 AI -->
+  <div class="tp" id="ct-ai">
+    <div class="card">
+      <div class="ct">🤖 생성형 AI</div>
+      <div class="cex">제작사. (프롬프트 생성날짜). 모델명(버전)[Large language model]. URL</div>
+      <div class="callout tip" style="margin-top:10px;">
+        💡 제작사(OpenAI, Google 등)를 저자로<br>
+        💡 <strong>[Large language model]</strong> 또는 <strong>[LLM]</strong> 또는 <strong>[대형 언어 모델]</strong> 반드시 작성<br>
+        💡 버전은 확인 불가 시 생략 가능
+      </div>
+      <div style="margin-top:14px;font-size:.82rem;font-weight:700;color:var(--primary);margin-bottom:6px;">✏️ 예시</div>
+      <div class="cex">
+        OpenAI. (2025.2.5.). ChatGPT(3.5 버전)[Large language model]. https://chat.openai.com<br><br>
+        Google. (2026.2.2.). Gemini(3 버전)[Large language model]. https://gemini.google.com
+      </div>
+      <div class="callout warn" style="margin-top:10px;">
+        ⚠️ AI가 생성한 내용을 그대로 제출하는 것은 학문적 진실성 위반입니다. 사용 시 반드시 교사의 지침을 따르세요.
+      </div>
+    </div>
+  </div>
+
+
+</section>
+
+<!-- ══════ 9. 정보 평가 방법 ══════ -->
+<section class="sec" id="s9">
+  <div class="sh">
+    <div class="sh-lbl">Information Evaluation — CRAAP · SIFT</div>
+    <h2>정보 평가 방법</h2>
+    <p>자료를 사용하기 <strong>전</strong> 반드시 신뢰도를 평가하세요. CRAAP Test와 SIFT는 글로벌 표준 도구입니다.</p>
+  </div>
+  <div class="dvd"></div>
+
+  <div class="tbar">
+    <button class="tb active" onclick="st('ev','craap',this)">🧪 CRAAP Test</button>
+    <button class="tb" onclick="st('ev','sift',this)">⏸ SIFT 방법</button>
+    <button class="tb" onclick="st('ev','fake',this)">🚨 가짜뉴스 판별</button>
+    <button class="tb" onclick="st('ev','comp',this)">📊 정보원 신뢰도 비교</button>
+  </div>
+
+  <div class="tp active" id="ev-craap">
+    <div class="ibox blue">📌 CRAAP Test: 캘리포니아 주립대 치코 캠퍼스 도서관(2010) 개발. 5가지 기준 첫 글자를 따서 명명.</div>
+    <div class="craap-grid">
+      <div class="craap-card"><div class="cl" style="color:#e8832a;">C</div><div class="ctit">Currency · 최신성 — 이 정보는 최근 것인가?</div><ul class="cqs"><li>게시·수정 날짜가 언제인가?</li><li>내용이 현재도 유효한가?</li><li>빠르게 변하는 분야(과학·IT)일수록 최신 자료 필요</li></ul></div>
+      <div class="craap-card"><div class="cl" style="color:#00C9A7;">R</div><div class="ctit">Relevance · 관련성 — 내 질문과 관련이 있는가?</div><ul class="cqs"><li>내 과제 주제와 직접 관련 있는가?</li><li>대상 독자가 나와 비슷한 수준인가?</li><li>더 좋은 자료는 없는가?</li></ul></div>
+      <div class="craap-card"><div class="cl" style="color:#1B2B6B;">A</div><div class="ctit">Authority · 권위성 — 누가 만든 정보인가?</div><ul class="cqs"><li>저자·기관이 명확히 밝혀져 있는가?</li><li>저자의 학력·자격·소속은?</li><li>도메인이 .go.kr·.ac.kr·.edu인가?</li></ul></div>
+      <div class="craap-card"><div class="cl" style="color:#8b2fc9;">A</div><div class="ctit">Accuracy · 정확성 — 사실에 근거하는가?</div><ul class="cqs"><li>참고문헌이 제시되어 있는가?</li><li>다른 신뢰 자료와 내용이 일치하는가?</li><li>주장이 증거로 뒷받침되는가?</li></ul></div>
+      <div class="craap-card" style="grid-column:1/-1;"><div class="cl" style="color:#c23b22;">P</div><div class="ctit">Purpose · 목적 — 이 정보를 만든 이유는?</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:0;"><ul class="cqs"><li>정보 제공인가, 상업·홍보 목적인가?</li><li>특정 입장을 설득하려는가?</li></ul><ul class="cqs"><li>저자의 이해관계가 있는가?</li><li>사실과 의견이 구분되어 있는가?</li></ul></div></div>
+    </div>
+  </div>
+
+  <div class="tp" id="ev-sift">
+    <div class="ibox blue">📌 SIFT: 마이크 코울필드(Mike Caulfield, 2019) 개발. 소셜미디어·온라인 뉴스 검증에 특히 효과적.</div>
+    <div class="sift-grid">
+      <div class="sift-card"><div class="sl" style="color:#c23b22;">S</div><div class="stit">Stop · 멈추기</div><div class="sdesc">감정적 반응이 오기 전에 멈추세요. "와 대박!" 같은 반응이 올 때가 특히 위험합니다.</div></div>
+      <div class="sift-card"><div class="sl" style="color:#e8832a;">I</div><div class="stit">Investigate 출처 조사</div><div class="sdesc">그 사이트·채널이 어떤 곳인지 새 탭에서 먼저 검색하세요.</div></div>
+      <div class="sift-card"><div class="sl" style="color:#00C9A7;">F</div><div class="stit">Find Better Coverage</div><div class="sdesc">같은 주제를 다른 신뢰 언론·기관도 보도하는지 확인하세요.</div></div>
+      <div class="sift-card"><div class="sl" style="color:#1B2B6B;">T</div><div class="stit">Trace Claims 주장 추적</div><div class="sdesc">"연구에 따르면"이 나오면 원본 연구를 직접 찾아보세요.</div></div>
+    </div>
+  </div>
+
+  <div class="tp" id="ev-fake">
+    <div class="ibox">📌 가짜뉴스·오정보·허위정보 모두 사용 전 검증이 필요합니다.</div>
+    <div style="display:flex;flex-direction:column;gap:9px;">
+      <div class="fncard"><div class="fn-num" style="background:#c23b22;">1</div><div><div class="fn-q">URL 주소를 확인하라</div><div class="fn-d">abc.go.kr 과 비슷한 abc-news.xyz 같은 가짜 도메인이 많습니다.</div></div></div>
+      <div class="fncard"><div class="fn-num" style="background:#e8832a;">2</div><div><div class="fn-q">제목만 보지 말고 본문을 읽어라</div><div class="fn-d">자극적인 제목과 실제 내용이 다른 경우가 많습니다.</div></div></div>
+      <div class="fncard"><div class="fn-num" style="background:#d4a017;">3</div><div><div class="fn-q">저자와 날짜를 확인하라</div><div class="fn-d">저자가 없거나 날짜가 없으면 의심하세요. 오래된 뉴스가 현재 사건처럼 유포되기도 합니다.</div></div></div>
+      <div class="fncard"><div class="fn-num" style="background:#00C9A7;">4</div><div><div class="fn-q">다른 신뢰 매체가 같은 내용을 보도하는지 확인하라</div><div class="fn-d">한 곳에서만 나오는 충격적 단독 정보는 더 신중하게 봐야 합니다.</div></div></div>
+      <div class="fncard"><div class="fn-num" style="background:#1B2B6B;">5</div><div><div class="fn-q">사진·영상이 맥락에 맞는지 확인하라</div><div class="fn-d">구글 이미지 역방향 검색으로 사진의 원래 출처를 확인할 수 있습니다.</div></div></div>
+      <div class="fncard"><div class="fn-num" style="background:#0f1f4e;">6</div><div><div class="fn-q">나의 감정적 반응을 경계하라</div><div class="fn-d">화가 나거나 너무 기쁜 정보일수록 가짜뉴스일 가능성이 높습니다.</div></div></div>
+      <div class="fncard"><div class="fn-num" style="background:#1a6a4a;">7</div><div><div class="fn-q">팩트체크 사이트를 활용하라</div><div class="fn-d">SNU팩트체크(factcheck.snu.ac.kr), 뉴스톱(newstof.com) 등 전문 기관을 활용하세요.</div></div></div>
+    </div>
+  </div>
+
+  <div class="tp" id="ev-comp">
+    <div class="card">
+      <div class="ct">📊 정보원 유형별 신뢰도 비교</div>
+      <table class="tbl">
+        <tr><th>정보원 유형</th><th>신뢰도</th><th>과제 사용 여부</th></tr>
+        <tr>          <td><strong>학술지 논문 (peer-reviewed)</strong></td><td style="color:#1a8a50;font-weight:700;">⭐⭐⭐⭐⭐</td><td style="color:#1a8a50;">✅ 적극 권장</td>
+        </tr>
+        <tr><td><strong>정부·공공기관 공식 자료</strong></td><td style="color:#1a8a50;font-weight:700;">⭐⭐⭐⭐⭐</td><td style="color:#1a8a50;">✅ 적극 권장</td></tr>
+        <tr><td><strong>권위 있는 신문·방송</strong></td><td style="color:#1a7f74;font-weight:700;">⭐⭐⭐⭐</td><td style="color:#1a7f74;">✅ 권장 (편향 확인)</td></tr>
+        <tr><td><strong>전문 서적·단행본</strong></td><td style="color:#1a7f74;font-weight:700;">⭐⭐⭐⭐</td><td style="color:#1a7f74;">✅ 권장</td></tr>
+        <tr><td><strong>위키백과·나무위키</strong></td><td style="color:#e8832a;font-weight:700;">⭐⭐</td><td style="color:#e8832a;">⚠️ 참고만 (인용 불가)</td></tr>
+        <tr><td><strong>블로그·SNS 개인 게시물</strong></td><td style="color:#c23b22;font-weight:700;">⭐</td><td style="color:#c23b22;">❌ 불가</td></tr>
+        <tr><td><strong>익명 커뮤니티 게시글</strong></td><td style="color:#c23b22;font-weight:700;">⭐</td><td style="color:#c23b22;">❌ 절대 불가</td></tr>
+      </table>
+    </div>
+    <div class="card">
+      <div class="ct">🎯 정보원 선택 전략</div>
+      <ul class="chk">
+        <li>RISS·Google Scholar에서 <strong>학술 자료를 먼저 찾고</strong>, 없으면 정부·기관 자료로 내려옵니다.</li>
+        <li>위키백과는 <strong>주제 파악용</strong>으로만 — 각주의 <strong>원본 출처</strong>를 직접 확인하세요.</li>
+        <li>뉴스는 <strong>팩트 보도</strong>인지 <strong>의견 기사</strong>인지 구분하세요.</li>
+        <li>어떤 자료든 <strong>2개 이상 출처에서 교차 확인</strong>하는 습관을 기르세요.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ══════ 10. 도서관 행사 및 독서 기록 ══════ -->
+<section class="sec" id="s10">
+  <div class="sh">
+    <div class="sh-lbl">Library Programs, Reading Records & School Report</div>
+    <h2>도서관 행사 및 독서 기록</h2>
+    <p>월별 도서관 행사 일정, 독서활동상황 기록 요령(중학교 기준), 독서 일지·독후 활동 안내입니다.</p>
+  </div>
+  <div class="dvd"></div>
+
+  <div class="tbar">
+    <button class="tb active" onclick="st('rd','evt',this)">🗓 월별 행사</button>
+    <button class="tb" onclick="st('rd','jou',this)">📓 독서 일지</button>
+    <button class="tb" onclick="st('rd','act',this)">🎨 독후 활동</button>
+  </div>
+
+  <div class="tp active" id="rd-evt">
+    <table class="tbl">
+      <tr><th>월</th><th>학습자상</th><th>인문 E-DAY 주제</th><th>활동 내용</th></tr>
+      <tr><td><strong>3월</strong></td><td>도전하는 사람</td><td>첫 시작</td><td>APA 기반 학문적 진실성 교육 및 정직한 탐구자 서약 실시, 첫대출 미션 행사</td></tr>
+      <tr><td><strong>4월</strong></td><td>원칙을 지키는 사람</td><td>저작권법</td><td>세계 책과 저작권의 날 도서관 행사 프로그램 운영</td></tr>
+      <tr><td><strong>5월</strong></td><td>열린 마음을 가진 사람</td><td>관점의 확장</td><td>다문화·다양성·상호 존중을 주제로 한 도서 전시 및 교육공동체 문학 기행</td></tr>
+      <tr><td><strong>6월</strong></td><td>질문하고 탐구하는 사람</td><td>발견의 기쁨</td><td>질문하고 답을 공유하는 지식 마켓 운영</td></tr>
+      <tr><td><strong>7~8월</strong></td><td>성찰하는 사람</td><td>몰입 독서</td><td>1학기 동안 독서 후 생활 변화를 담은 에세이 작성하고 공유</td></tr>
+      <tr><td><strong>9월</strong></td><td>소통하는 사람</td><td>마음 우체국</td><td>책 속의 좋은 문장을 필사하여 친구에게 전달하는 아날로그 소통 부스 운영</td></tr>
+      <tr><td><strong>10월</strong></td><td>생각하는 사람</td><td>재발견</td><td>정보의 진위 여부 판별 체험 및 외부 책 축제 체험 부스 운영</td></tr>
+      <tr><td><strong>11월</strong></td><td>균형감 있는 사람</td><td>회복과 균형</td><td>마음 챙김 힐링 북카페 운영</td></tr>
+      <tr><td><strong>12월</strong></td><td>배려하는 사람</td><td>나눔의 가치</td><td>추천 메시지와 함께 책을 기부하고 나누는 장터 운영</td></tr>
+      <tr><td><strong>연중</strong></td><td colspan="3">담쟁이 글숲 독서 스탬프 인증제 운영 · 매월 주제별 아고라 게시판 운영</td></tr>
+      <tr><td><strong>학기당</strong></td><td colspan="3">학기별 다독자 시상 — 독서로 DLS 통계 대출률 상위 3% (학년별) · 최소 20권 이상 대출 · 담쟁이 독후활동지 5장 이상 제출 · 1·2학기 중복 시상 불가</td></tr>
+    </table>
+    <div class="callout info" style="margin-top:10px;">📌 <strong>연중 상시 운영:</strong> 상설 큐레이션(마음 챙김 처방전) · 글숲식당 책가방 캠페인 · 독서 온도계 인증제 · 담쟁이 글숲 독서스탬프 인증제 · NFC 기반 정보 서비스</div>
+    <div class="callout warn" style="margin-top:8px;">⚠️ 일정은 학사 일정에 따라 변경될 수 있습니다. 도서관 공지 게시판을 확인하세요.</div>
+  </div>
+
+  <div class="tp" id="rd-jou">
+    <div class="ibox green">✅ 독서 일지를 쓰면 책의 내용을 더 오래 기억하고 생각을 발전시키는 데 도움이 됩니다.</div>
+    <div class="card">
+      <div class="ct">📓 독서 일지 작성 요령</div>
+      <ul class="chk">
+        <li><strong>줄거리</strong>는 3줄 이내 — 핵심 사건만 간추립니다.</li>
+        <li><strong>인상적인 문장</strong>은 책에서 직접 옮겨 씁니다 (쪽수 함께 기록).</li>
+        <li><strong>나의 생각</strong>이 가장 중요 — "느꼈다·생각했다·궁금했다"로 시작해보세요.</li>
+        <li>읽는 <strong>중간중간</strong>에도 메모해두면 나중에 쓰기 훨씬 쉽습니다.</li>
+        <li>다른 책·영화·내 경험과 <strong>연결</strong>해서 쓰면 더 풍부해집니다.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="ct">📝 독서 일지 양식 예시</div>
+      <table class="tbl">
+        <tr><td style="width:90px;font-weight:700;color:var(--primary);">📖 책 제목</td><td>아몬드</td></tr>
+        <tr><td style="font-weight:700;color:var(--primary);">✍️ 저자</td><td>손원평</td></tr>
+        <tr><td style="font-weight:700;color:var(--primary);">📅 읽은 날</td><td>2026년 3월 10일 ~ 3월 18일</td></tr>
+        <tr><td style="font-weight:700;color:var(--primary);">📋 줄거리</td><td>편도체가 작아 감정을 느끼지 못하는 소년 윤재가 관계 속에서 점차 감정을 깨달아 가는 성장 이야기.</td></tr>
+        <tr><td style="font-weight:700;color:var(--primary);">💬 인상 문장</td><td>"내가 정말 원하는 게 뭔지 알기 위해서는 무엇이 싫은지를 먼저 알아야 한다."</td></tr>
+        <tr><td style="font-weight:700;color:var(--primary);">🤔 내 생각</td><td>공감이란 타고나는 게 아니라 관계 속에서 배우는 것 같다. 윤재가 부러웠고 동시에 안쓰러웠다.</td></tr>
+        <tr><td style="font-weight:700;color:var(--primary);">⭐ 별점</td><td>★★★★☆ (4/5)</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <div class="tp" id="rd-act">
+    <div class="ibox">📌 독후 활동은 책을 읽고 생각을 표현하고 공유하는 과정입니다. 다양한 방식을 시도해보세요.</div>
+    <div style="display:flex;flex-direction:column;gap:12px;">
+      <div class="card"><div class="ct">✍️ 독서 감상문</div><div style="font-size:.84rem;line-height:1.7;">책을 읽고 난 생각·감정·배운 점을 글로 씁니다.<br><strong>추천 구성:</strong> ① 읽게 된 이유 → ② 인상 깊은 장면 + 이유 → ③ 내 생각·삶과의 연결 → ④ 추천 이유</div></div>
+      <div class="card"><div class="ct">🗺 독서 마인드맵</div><div style="font-size:.84rem;line-height:1.7;">중심 주제를 가운데 놓고, 관련 개념·인물·사건·감정을 가지처럼 연결하는 시각적 정리. 비문학·지식책에 특히 효과적.</div></div>
+      <div class="card"><div class="ct">📹 북트레일러 제작</div><div style="font-size:.84rem;line-height:1.7;">책 내용을 영화 예고편처럼 30초~2분 영상으로 제작. 스마트폰 + 캡컷·VLLO 등 무료 앱으로 가능.</div></div>
+      <div class="card"><div class="ct">💌 등장인물에게 편지 쓰기</div><div style="font-size:.84rem;line-height:1.7;">소설 속 인물에게 직접 편지를 쓰는 활동. 인물의 선택에 공감하거나 반박하며 비판적·공감적 읽기 연습.</div></div>
+      <div class="card"><div class="ct">🗣 독서 토론</div><div style="font-size:.84rem;line-height:1.7;">같은 책을 읽은 친구들과 질문을 나누고 생각을 비교합니다.<br><strong>시작 질문 예시:</strong> "주인공의 선택에 동의하나요? 당신이라면 어떻게 했을까요?"</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════ 📋 독서활동상황 기록 요령 ══════ -->
+<section class="sec" id="s13">
+  <div class="sh">
+    <div class="sh-lbl">School Record — Reading Activity Status</div>
+    <h2>📋 독서활동상황 기록 요령</h2>
+    <p>읽은 책에 대한 독후활동 기록을 제출하면 학교생활기록부 독서활동상황에 기재됩니다.</p>
+  </div>
+  <div class="dvd"></div>
+
+  <div class="ibox blue">📌 읽은 책에 대한 <strong>독후활동 기록을 제출</strong>하면 학교생활기록부 <strong>독서활동상황</strong>에 기재됩니다.</div>
+
+  <div class="card">
+    <div class="ct">📋 제출 시 유의사항</div>
+    <ul class="chk" style="display:flex;flex-direction:column;gap:10px;">
+      <li>
+        <div>
+          <strong>ISBN 등재 도서만 기재 가능</strong>
+          <div style="font-size:.79rem;color:var(--muted);margin-top:2px;">* 정기간행물(ISSN)은 기재 불가</div>
+        </div>
+      </li>
+      <li>
+        <div>
+          <strong>도서명·저자명 기준: YES24</strong>
+          <div style="margin-top:4px;">
+            <a href="https://www.yes24.com/Main/default.aspx" target="_blank" style="font-size:.8rem;color:var(--primary);text-decoration:underline;">https://www.yes24.com</a>
+          </div>
+          <div style="font-size:.79rem;color:var(--muted);margin-top:3px;">제목 띄어쓰기 및 외국 저자명이 사이트마다 다를 수 있어 YES24 기준으로 통일합니다.</div>
+        </div>
+      </li>
+      <li>
+        <div>
+          <strong>공동 저자 표기</strong>
+          <div style="font-size:.79rem;color:#444;margin-top:2px;">2인까지 모두 입력 — 3인 이상은 <code>대표저자명 외</code> 로 표기</div>
+        </div>
+      </li>
+      <li>
+        <div>
+          <strong>시리즈물</strong>
+          <div style="font-size:.79rem;color:#444;margin-top:2px;">각 권호를 따로 표기하며, 독후활동 기록을 각각 제출할 경우 각각 인정</div>
+        </div>
+      </li>
+      <li>
+        <div>
+          <strong>동일한 책을 읽고 독립적인 증빙자료 제출 시</strong>
+          <div style="font-size:.79rem;color:#444;margin-top:2px;">학년별 중복 기재 가능</div>
+        </div>
+      </li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <div class="ct">✏️ 기재 예시 (1학년 국어)</div>
+    <div class="cex">
+      (1학기) 공중그네(오쿠다 히데오), 꿈꾸는 다락방(이지성), 교실 밖 국어여행(강혜원 외)<br><br>
+      (2학기) 연을 쫓는 아이(할레드 호세이니), 세 잔의 차(그레그 모텐슨, 데이비드 올리버 렐린), 데미안(헤르만 헤세)
+    </div>
+    <div class="callout info" style="margin-top:10px;">📌 <strong>독후활동 기록지</strong>는 담임선생님께 확인하세요.</div>
+  </div>
+</section>
+
+</main>
+
+<script>
+function toggleSB(){
+  var sb=document.getElementById('sb');
+  sb.classList.toggle('open');
+}
+
+function st(prefix,id,btn){
+  document.querySelectorAll('[id^="'+prefix+'-"]').forEach(function(p){p.classList.remove('active');});
+  btn.parentElement.querySelectorAll('.tb').forEach(function(b){b.classList.remove('active');});
+  var el=document.getElementById(prefix+'-'+id);
+  if(el)el.classList.add('active');
+  btn.classList.add('active');
+}
+
+var QA={
+  q1:{ans:'b',ok:'정답! 813.6에서 800번대 → 800 문학 주류입니다.',ng:'아쉬워요. 813.6의 첫 자리 8 → 800 문학입니다.'},
+  q2:{ans:'b',ok:'정답! 저자기호 숫자는 도서관이 사용하는 저자기호표에 따라 부여됩니다.',ng:'아쉬워요. 저자기호 숫자는 저자기호표(著者記號表)에 따라 부여됩니다.'},
+  q3:{ans:'c',ok:'정답! 440은 자연과학(400번대) 내 천문학 분류입니다.',ng:'아쉬워요. 440은 400 자연과학 내 천문학입니다.'},
+  q4:{ans:'b',ok:'정답! c.는 복본(copy)을 뜻합니다. c.3 = 세 번째 복본.',ng:'아쉬워요. c.는 copy(복본)의 약자로, 같은 책의 세 번째 복본을 뜻합니다.'},
+  q5:{ans:'b',ok:'정답! 저자기호는 한글 가나다 순으로 배열합니다. 나→손→이 순서.',ng:'아쉬워요. 저자기호는 한글 가나다 순: 나→손→이 순서입니다.'},
+  q6:{ans:'c',ok:'정답! 코스모스는 천문학 내용 → 400 자연과학 내 440번대입니다.',ng:'아쉬워요. 코스모스는 우주·천문 내용이므로 400 자연과학 → 440 천문학입니다.'}
+};
+
+function gradeQuiz(){
+  var score=0;
+  Object.keys(QA).forEach(function(q){
+    var sel=document.querySelector('input[name="'+q+'"]:checked');
+    var fb=document.getElementById('fb'+q.replace('q',''));
+    if(!sel){fb.className='qfb ng';fb.textContent='선택하지 않았습니다.';fb.style.display='block';return;}
+    if(sel.value===QA[q].ans){score++;fb.className='qfb ok';fb.textContent='✅ '+QA[q].ok;}
+    else{fb.className='qfb ng';fb.textContent='❌ '+QA[q].ng;}
+  });
+  var sc=document.getElementById('qscore');
+  sc.style.display='block';
+  sc.innerHTML='<div style="font-size:1.4rem;font-weight:800;margin-bottom:6px;">'+score+' / 6</div>'
+    +'<div style="font-size:.9rem;opacity:.88;">'
+    +(score===6?'완벽합니다! 서가에서 어떤 책도 척척 찾을 수 있어요 🎉'
+      :score>=4?'잘했어요! 조금 더 연습하면 완벽해질 거예요 😊'
+      :'도전! KDC 표와 청구기호 설명을 다시 읽어보세요 📚')
+    +'</div>';
+}
+
+/* 출처 생성 도구 */
+var fields={
+  book:[
+    {id:'f-auth',label:'저자 이름 (예: 홍길동, 김철수) — 없으면 단체명',ph:'홍길동'},
+    {id:'f-year',label:'출판연도',ph:'2026'},
+    {id:'f-title',label:'도서 제목',ph:'아몬드'},
+    {id:'f-pub',label:'출판사',ph:'창비'}
+  ],
+  web:[
+    {id:'f-auth',label:'저자 또는 단체명 (없으면 빈칸)',ph:'국립국어원'},
+    {id:'f-date',label:'게시 날짜 (예: 2025.12.29. / 없으면 빈칸)',ph:'2025.12.29.'},
+    {id:'f-title',label:'웹페이지 제목',ph:'표준국어대사전'},
+    {id:'f-site',label:'웹사이트명 (저자와 같으면 빈칸)',ph:'국립국어원'},
+    {id:'f-url',label:'URL (전체 주소)',ph:'https://stdict.korean.go.kr'}
+  ],
+  news:[
+    {id:'f-auth',label:'기자 이름',ph:'홍길동'},
+    {id:'f-date',label:'발행 날짜 (예: 2026.1.8.)',ph:'2026.1.8.'},
+    {id:'f-title',label:'기사 제목',ph:'기사 제목을 입력하세요'},
+    {id:'f-pub',label:'신문사명',ph:'한겨레'},
+    {id:'f-url',label:'URL (없으면 빈칸)',ph:'https://www.hani.co.kr/...'}
+  ],
+  video:[
+    {id:'f-auth',label:'저자 또는 채널명',ph:'크랩KLAB'},
+    {id:'f-ch',label:'채널명 (저자와 다를 때만 입력)',ph:'세바시강연'},
+    {id:'f-date',label:'게시 날짜 (예: 2023.5.31.)',ph:'2023.5.31.'},
+    {id:'f-title',label:'영상 제목',ph:'기후위기 시대의 선택'},
+    {id:'f-platform',label:'플랫폼명',ph:'YouTube'},
+    {id:'f-url',label:'URL',ph:'https://www.youtube.com/watch?v=...'}
+  ],
+  img:[
+    {id:'f-auth',label:'저자 또는 작품명 (저자 모를 때 작품명 입력)',ph:'김홍도'},
+    {id:'f-year',label:'연도 (없으면 빈칸)',ph:'18세기'},
+    {id:'f-title',label:'작품명 (저자 없을 때 빈칸)',ph:'씨름'},
+    {id:'f-type',label:'자료형태 (예: 사진, 그림, 도표, 카드뉴스)',ph:'그림'},
+    {id:'f-site',label:'사이트명',ph:'국립중앙박물관'},
+    {id:'f-url',label:'URL',ph:'https://www.museum.go.kr/...'}
+  ],
+  ai:[
+    {id:'f-auth',label:'제작사 (예: OpenAI, Google)',ph:'OpenAI'},
+    {id:'f-date',label:'프롬프트 생성 날짜 (예: 2025.2.5.)',ph:'2025.2.5.'},
+    {id:'f-model',label:'모델명(버전) (예: ChatGPT(3.5 버전))',ph:'ChatGPT(3.5 버전)'},
+    {id:'f-url',label:'URL',ph:'https://chat.openai.com'}
+  ]
+};
+
+function updateFields(){
+  var type=document.getElementById('cite-type').value;
+  var cont=document.getElementById('cite-fields');
+  cont.innerHTML='';
+  var fset=fields[type]||[];
+  var html='<div class="frow">';
+  fset.forEach(function(f,i){
+    html+='<div class="cite-field"><label>'+f.label+'</label><input type="text" id="'+f.id+'" placeholder="'+f.ph+'"></div>';
+    if((i+1)%2===0) html+='</div><div class="frow">';
+  });
+  html+='</div>';
+  cont.innerHTML=html;
+  document.getElementById('cite-output').style.display='none';
+}
+
+function gv(id){var el=document.getElementById(id);return el?el.value.trim():'';}
+
+function generateCite(){
+  var type=document.getElementById('cite-type').value;
+  var out='';
+  if(type==='book'){
+    var auth=gv('f-auth')||'저자미상',year=gv('f-year'),title=gv('f-title'),pub=gv('f-pub');
+    out=auth+'. ('+year+'). '+title+'. '+pub+'.';
+  } else if(type==='web'){
+    var auth=gv('f-auth'),date=gv('f-date')||'n.d.',title=gv('f-title'),site=gv('f-site'),url=gv('f-url');
+    var front=auth?auth+'. ':'';
+    var siteStr=site?'. '+site:'';
+    out=front+'('+date+'). '+title+siteStr+'. '+url;
+  } else if(type==='news'){
+    var auth=gv('f-auth')||'저자미상',date=gv('f-date'),title=gv('f-title'),pub=gv('f-pub'),url=gv('f-url');
+    out=auth+'. ('+date+'). '+title+'. '+pub+'.'+(url?' '+url:'');
+  } else if(type==='video'){
+    var auth=gv('f-auth')||'저자미상',ch=gv('f-ch'),date=gv('f-date'),title=gv('f-title'),platform=gv('f-platform')||'YouTube',url=gv('f-url');
+    var authStr=ch?auth+'['+ch+']':auth;
+    out=authStr+'. ('+date+'). '+title+'[동영상]. '+platform+'. '+url;
+  } else if(type==='img'){
+    var auth=gv('f-auth')||'저자미상',year=gv('f-year')||'n.d.',title=gv('f-title'),itype=gv('f-type')||'사진',site=gv('f-site'),url=gv('f-url');
+    var titleStr=title?'. '+title+'['+itype+']':'['+itype+']';
+    out=auth+'. ('+year+')'+titleStr+'. '+site+'. '+url;
+  } else if(type==='ai'){
+    var auth=gv('f-auth')||'제작사',date=gv('f-date'),model=gv('f-model'),url=gv('f-url');
+    out=auth+'. ('+date+'). '+model+'[Large language model]. '+url;
+  }
+  document.getElementById('apa-out').textContent=out;
+  document.getElementById('cite-output').style.display='block';
+}
+
+function copyText(id){
+  var el=document.getElementById(id);
+  if(!el)return;
+  navigator.clipboard.writeText(el.textContent).then(function(){
+    var orig=event.target.textContent;
+    event.target.textContent='복사됨!';
+    setTimeout(function(){event.target.textContent=orig;},1500);
+  }).catch(function(){
+    var r=document.createRange();r.selectNode(el);
+    window.getSelection().removeAllRanges();
+    window.getSelection().addRange(r);
+    document.execCommand('copy');
+  });
+}
+
+function goSec(id){
+  var target=document.getElementById(id);
+  if(!target)return;
+  var y=target.getBoundingClientRect().top+window.pageYOffset-60;
+  window.scrollTo({top:y,behavior:'smooth'});
+  document.getElementById('sb').classList.remove('open');
+}
+
+window.addEventListener('DOMContentLoaded',function(){
+  updateFields();
+  var links=document.querySelectorAll('#sb a');
+  var secs=document.querySelectorAll('.sec');
+  var obs=new IntersectionObserver(function(entries){
+    entries.forEach(function(e){
+      if(e.isIntersecting){
+        links.forEach(function(l){l.classList.remove('on');});
+        var secId=e.target.id;
+        var a=document.querySelector('#sb a[onclick*="\''+secId+'\'"]');
+        if(a)a.classList.add('on');
+      }
+    });
+  },{threshold:0.2});
+  secs.forEach(function(s){obs.observe(s);});
+});
+</script>
+</body>
+</html>
